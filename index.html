@@ -962,6 +962,9 @@ html[data-theme="claro"] #cli .cli-h{letter-spacing:-.03em}
 .rci small{color:var(--muted)}
 .rci input{width:110px}
 html[data-theme="claro"] #cli .pbtn{background:linear-gradient(180deg,#4d79ff,#2f5bf0)!important;color:#fff!important;border:0!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 10px 22px -10px rgba(47,91,240,.8)!important}
+.pitem.wimg{grid-template-columns:64px 1fr auto auto}
+.pitem .pthumb{width:64px;height:64px;object-fit:cover;border-radius:10px;cursor:pointer;background:#f1f4fb}
+@media (max-width:700px){.pitem.wimg{grid-template-columns:64px 1fr}.pitem.wimg>:nth-child(n+3){grid-column:1/3}}
 </style>
 
 <script>document.documentElement.dataset.mode = ((/#(taller|cliente)\b/.exec(location.hash) || [])[1]) || (() => { try { return JSON.parse(localStorage.getItem('kk.mode')); } catch { return null; } })() || 'cliente';</script>
@@ -2762,7 +2765,17 @@ function fotoChica(dataUrl, max = 1400) {
     }; im.onerror = () => res(null); im.src = dataUrl;
   });
 }
-function nubeSave(op, id, data) { if (op !== 'ajustes') LOC.put(op === 'pedido' ? 'ped' : 'ses', id, data); nubeQ(op, id, data); nubeFlushQ(); }
+const nubeHay = () => !!(nubeUrl() || NUBE.ready || (window.claude && window.claude.use));
+function nubeSave(op, id, data) {
+  if (op === 'pedido') {   // v1.3: la foto queda en la base de fotos del equipo; el pedido local guarda solo la referencia
+    let loc = data;
+    if (data.foto && data.foto.dataUrl) { fotoPut(id, data.foto.dataUrl); loc = { ...loc, foto: { ...data.foto, dataUrl: null, enEquipo: true } }; }
+    if (data.foto2 && data.foto2.dataUrl) { fotoPut(id + '-c', data.foto2.dataUrl); loc = { ...loc, foto2: { ...data.foto2, dataUrl: null, enEquipo: true } }; }
+    LOC.put('ped', id, loc);
+  } else if (op !== 'ajustes') LOC.put('ses', id, data);
+  if (op === 'ajustes' || nubeHay()) nubeQ(op, id, data);   // sin nube conectada no se acumulan fotos en la cola
+  nubeFlushQ();
+}
 // ---- ajustes del taller (precios, sucursales, turnos): el cliente los lee de la nube ----
 async function nubeAjustes() {
   if (MODE === 'taller') return;
@@ -3942,7 +3955,7 @@ function panelRender() {
       `<div class="pgrid2"><div class="pcard"><div class="pch"><b>Hasta dónde llegan</b></div>${D.embudo.map(e => `<div class="pfun"><span>${esc(PASO_TXT[e.f] || e.f)}</span><i style="--w:${D.ses.length ? e.n / D.ses.length * 100 : 0}%"></i><b>${e.n}</b></div>`).join('')}</div>` +
       `<div class="pcard"><div class="pch"><b>Autos más pedidos</b></div>${D.autos.length ? D.autos.map(([a, n]) => `<div class="prow2"><span>${esc(a)}</span><b>${n}</b></div>`).join('') : '<p class="muted">Todavía no hay datos.</p>'}</div></div>`;
   } else if (PANEL.tab === 'ped') {
-    h = D.ped.length ? `<div class="plist">${D.ped.map(p => { const nuevo = !PANEL.seen.has(p.id), reg = REG.list.find(r => r.id === p.id), est = reg ? reg.estado : p.estado; return `<div class="pitem${nuevo ? ' new' : ''}"><div><b>${esc(SVC_TXT(p.servicio))} · ${esc([p.vehiculo.marca, p.vehiculo.modelo, p.vehiculo.anio].filter(Boolean).join(' '))}</b><small>${esc(p.cliente.nombre || 'Sin nombre')}${p.cliente.whatsapp ? ' · ' + esc(p.cliente.whatsapp) : ''} · ${ago(p.creado)}${p.foto ? ' · con foto' : ''}</small></div><span class="ptag" data-e="${esc(est)}">${esc(est === 'nuevo' ? 'Para cotizar' : est)}</span><div class="pact"><button class="sm pri" data-po="${esc(p.id)}">Abrir</button>${seguir(p, true)}</div></div>`; }).join('')}</div>`
+    h = D.ped.length ? `<div class="plist">${D.ped.map(p => { const nuevo = !PANEL.seen.has(p.id), reg = REG.list.find(r => r.id === p.id), est = reg ? reg.estado : p.estado; const fu = regFoto(p.id) || (p.foto && p.foto.dataUrl) || regFoto(p.id + '-c'); return `<div class="pitem${nuevo ? ' new' : ''}${fu ? ' wimg' : ''}">${fu ? `<img class="pthumb" src="${fu}" alt="Foto del cliente" data-po="${esc(p.id)}">` : ''}<div><b>${esc(SVC_TXT(p.servicio))} · ${esc([p.vehiculo.marca, p.vehiculo.modelo, p.vehiculo.anio].filter(Boolean).join(' '))}</b><small>${esc(p.cliente.nombre || 'Sin nombre')}${p.cliente.whatsapp ? ' · ' + esc(p.cliente.whatsapp) : ''} · ${ago(p.creado)}${p.foto ? (fu ? ' · con foto' : ' · la foto no llegó a este equipo') : ''}${p.foto2 ? ' · y de la carcasa' : ''}</small></div><span class="ptag" data-e="${esc(est)}">${esc(est === 'nuevo' ? 'Para cotizar' : est)}</span><div class="pact"><button class="sm pri" data-po="${esc(p.id)}">Abrir</button>${seguir(p, true)}</div></div>`; }).join('')}</div>`
       : '<p class="muted">Todavía no llegó ningún pedido en este período.</p>';
     for (const p of D.ped) PANEL.seen.add(p.id); LS.set('panelVistos', [...PANEL.seen].slice(-500));
   } else if (PANEL.tab === 'cli') {
@@ -3981,7 +3994,7 @@ function panelSes(id) {
 }
 function panelOpen() { adminGate(() => { PANEL.open = true; openOvl('panel'); panelLive(); }); }
 $('panel').addEventListener('click', e => {
-  const t = e.target.closest('button'); if (!t) return; const d = t.dataset;
+  const t = e.target.closest('button, img.pthumb'); if (!t) return; const d = t.dataset;
   if (d.close != null) { PANEL.open = false; panelStop(); return; }
   if (d.pt) { PANEL.tab = d.pt; panelRender(); } else if (d.per != null) { PANEL.per = +d.per; panelRender(); } else if (d.pf) { PANEL.filt = d.pf; panelRender(); }
   else if (d.ps) panelSes(d.ps);
