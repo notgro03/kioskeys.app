@@ -1,10 +1,10 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
-<title>KiosKeys v1.1 · Cerrajería digital</title>
+<title>KiosKeys v1.2 · Cerrajería digital</title>
 <meta name="claude:search" content="App de cerrajería digital para pedir copias de llaves de auto, cambio de carcasa o pila y cotizaciones desde el celular. El cliente saca una foto guiada de la llave sobre una tarjeta y el taller la analiza, cotiza y confirma el turno. Diseño claro y minimalista, parecido a una app de turnos.">
 <meta name="claude:search" content="Herramienta para leer el código de una llave de auto de canal (inserto) a partir de una foto. Se carga la foto, el inserto se encuadra y endereza solo, y la tabla muestra el nivel de cada posición con su confianza. Permite calibrar un perfil con una llave de código conocido y marca las posiciones donde dos métodos de lectura no coinciden. Interfaz oscura, también conocida como decodificador de llaves o lector de cortes. También mide el ancho real de la hoja con una tarjeta de referencia (bancaria o DNI, 85,60 × 53,98 mm) apoyada debajo de la llave. Muestra las combinaciones más probables cuando una posición queda en duda, qué posiciones usa cada cerradura (puerta, encendido, guantera) y tiene tema de colores Kioskeys u oro. Tiene un modo cliente para el celular (elegir el auto y la llave, sacar la foto guiada y mandar un archivo de registro) y un modo taller con bandeja de registros para leer, corregir y marcar verificado cada código, además de un catálogo con el dibujo de la grilla de cada inserto.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&family=Sora:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&family=Sora:wght@500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap">
 <style>
 /* Layout: estación de análisis oscura y silenciosa — barra fina, foto a la izquierda, inserto enderezado al centro, panel de lectura con el código como protagonista. */
 :root{
@@ -791,6 +791,125 @@ html[data-theme="claro"] #vHome .hl .hi{border-radius:12px;background:rgba(29,63
 html[data-theme="claro"] #vHome .promo{border-radius:18px;background:linear-gradient(145deg,rgba(255,248,230,.85),rgba(255,255,255,.5))}
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.stile,html[data-theme="claro"] #vHome .srow,html[data-theme="claro"] #vHome .hl{background:rgba(255,255,255,.92)}}
 @media (min-width:640px){.sgrid{grid-template-columns:repeat(4,1fr)}}
+</style><style id="v12">/* ===== v1.2 · estilo premium (panel azul suave, buscador, pastillas, tarjetas blancas, barra flotante) ===== */
+html[data-theme="claro"] #cli{--pj:"Plus Jakarta Sans","Instrument Sans",system-ui,-apple-system,"Segoe UI",sans-serif;--pb:#3866f5;--pb2:#2448d8;--pink:#0f1b3d;font-family:var(--pj);padding-bottom:96px}
+html[data-theme="claro"] #cli .cli-h,html[data-theme="claro"] #cli .cli-h2,html[data-theme="claro"] #cli b{font-family:var(--pj)}
+html[data-theme="claro"] .kbg{background:linear-gradient(180deg,#eef2fb 0%,#f4f6fb 40%,#f6f7fb 100%)}
+html[data-theme="claro"] .kbg i{opacity:.55}
+html[data-theme="claro"] .kbg::after{opacity:.08}
+html[data-theme="claro"] .cli-top{background:rgba(255,255,255,.55);border-bottom:0;box-shadow:0 1px 0 rgba(15,27,61,.04)}
+html[data-theme="claro"] #vHome{gap:18px}
+html[data-theme="claro"] #vHome .hlinks{display:none}
+
+/* panel de bienvenida */
+html[data-theme="claro"] #vHome .phero{position:relative;padding:24px 18px 18px;margin:0 -2px;border-radius:30px;overflow:hidden;
+  background:linear-gradient(165deg,#cfdcff 0%,#dfe8ff 38%,#eef3ff 72%,#f8faff 100%);
+  border:1px solid rgba(255,255,255,.9);box-shadow:inset 0 1px 0 #fff,0 24px 48px -30px rgba(36,72,216,.45)}
+html[data-theme="claro"] #vHome .phero::before{content:"";position:absolute;right:-60px;top:-70px;width:220px;height:220px;border-radius:50%;background:radial-gradient(circle,rgba(56,102,245,.35),rgba(56,102,245,0) 70%);pointer-events:none}
+html[data-theme="claro"] #vHome .phero .cli-k{position:relative;font:600 13px var(--pj);color:#2448d8}
+html[data-theme="claro"] #vHome .phero .cli-h{position:relative;font:700 31px/1.12 var(--pj);letter-spacing:-.035em;color:var(--pink);margin:6px 0 6px}
+html[data-theme="claro"] #vHome .phero .cli-p{position:relative;font:500 14px/1.45 var(--pj);color:#4a5677;margin:0 0 16px}
+.psearch{position:relative;display:flex;align-items:center;gap:10px;height:54px;padding:0 6px 0 16px;border-radius:999px;background:#fff;box-shadow:0 1px 2px rgba(15,27,61,.06),0 10px 24px -14px rgba(15,27,61,.3);cursor:text}
+.psearch .psi{display:grid;color:#0f1b3d}.psearch .psi svg{width:20px;height:20px}
+.psearch input{flex:1;min-width:0;border:0;outline:0;background:none;font:500 15px var(--pj,inherit);color:#0f1b3d;height:100%;padding:0}
+.psearch input::placeholder{color:#97a0b6}
+.psearch input::-webkit-search-cancel-button{-webkit-appearance:none}
+.psearch .pfil{display:grid;place-items:center;width:42px;height:42px;border-radius:50%;background:#f1f4fb;color:#0f1b3d}.psearch .pfil svg{width:18px;height:18px}
+.psearch:focus-within{box-shadow:0 0 0 3px rgba(56,102,245,.25),0 10px 24px -14px rgba(15,27,61,.3)}
+.pfres{position:relative;margin-top:8px;background:#fff;border-radius:20px;padding:6px;box-shadow:0 14px 30px -16px rgba(15,27,61,.35)}
+.pfres[hidden],.pcar[hidden],.pstat[hidden]{display:none}
+.pfres button{display:flex;align-items:baseline;gap:8px;width:100%;text-align:left;border:0;background:none;padding:11px 12px;border-radius:14px;font:600 15px var(--pj,inherit);color:#0f1b3d;cursor:pointer}
+.pfres button:hover,.pfres button:focus{background:#f1f4fb}
+.pfres small{font:500 12.5px var(--pj,inherit);color:#8089a1}
+.pfres p{margin:0;padding:10px 12px;font:500 13px/1.4 var(--pj,inherit);color:#5b6680}
+.pcar{position:relative;display:flex;align-items:center;gap:10px;margin-top:10px;padding:10px 8px 10px 14px;border-radius:16px;background:rgba(255,255,255,.7);font:500 13.5px/1.35 var(--pj,inherit);color:#33405f}
+.pcar span{flex:1}.pcar b{color:#0f1b3d}
+.pcar button{flex:none;width:30px;height:30px;border-radius:50%;border:0;background:#eef2fb;color:#4a5677;cursor:pointer}
+
+/* pastilla de estado */
+.pstat{display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px 12px 12px;border:0;border-radius:999px;cursor:pointer;text-align:left;
+  background:linear-gradient(100deg,#dbe5ff,#eaf0ff 55%,#cfdcff);font:600 14px var(--pj,inherit);color:#0f1b3d;box-shadow:inset 0 1px 0 #fff,0 12px 26px -18px rgba(36,72,216,.6)}
+.pstat>span:nth-child(2){flex:1}
+.pstat .psic{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:#fff;color:#2448d8;box-shadow:0 4px 10px -4px rgba(36,72,216,.4)}.pstat .psic svg{width:20px;height:20px}
+.pstat .psar{color:#2448d8}.pstat .psar svg{width:22px;height:22px}
+
+/* avisos con el mismo aire */
+html[data-theme="claro"] #vHome #cNotice .mcard{border-radius:24px;background:#fff;border:0;box-shadow:0 1px 2px rgba(15,27,61,.05),0 16px 34px -22px rgba(15,27,61,.3)}
+
+/* tarjeta destacada */
+.pfeat{position:relative;display:grid;grid-template-columns:1fr auto;gap:6px 12px;padding:20px;border-radius:26px;background:#fff;box-shadow:0 1px 2px rgba(15,27,61,.05),0 18px 40px -26px rgba(15,27,61,.35);overflow:hidden}
+.pfeat .pkick{grid-column:1;font:600 12.5px var(--pj,inherit);color:#8089a1;display:flex;align-items:center;gap:6px}
+.pfeat .pkick::before{content:"";width:8px;height:8px;border-radius:50%;background:#2fbf71;box-shadow:0 0 0 3px rgba(47,191,113,.18)}
+.pfeat>b{grid-column:1;font:700 19px/1.2 var(--pj,inherit);letter-spacing:-.02em;color:#0f1b3d}
+.pfeat>small{grid-column:1;font:500 13.5px/1.4 var(--pj,inherit);color:#6a7490}
+.pfeat .pfart{grid-column:2;grid-row:1/4;position:relative;width:84px;height:84px;align-self:center}
+.pfeat .pfart i{position:absolute;border-radius:20px;display:grid;place-items:center}
+.pfeat .pfart i:first-child{inset:10px 0 0 14px;background:linear-gradient(145deg,#a9c0ff,#6f92ff);transform:rotate(12deg);opacity:.75}
+.pfeat .pfart i:last-child{inset:0 14px 10px 0;background:linear-gradient(145deg,#5b84ff,#2448d8);color:#fff;transform:rotate(-8deg);box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 14px 24px -10px rgba(36,72,216,.7)}
+.pfeat .pfart svg{width:32px;height:32px}
+.pfeat .pbtn{grid-column:1/3;justify-self:end;margin-top:8px}
+.pbtn{display:inline-flex;align-items:center;justify-content:center;height:46px;padding:0 26px;border-radius:999px;border:0;cursor:pointer;text-decoration:none;
+  background:linear-gradient(180deg,#4d79ff,#2f5bf0);color:#fff;font:600 15px var(--pj,inherit);box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 10px 22px -10px rgba(47,91,240,.8)}
+.pbtn:active{transform:scale(.97)}
+
+/* pastillas de servicios */
+.psec{margin:6px 2px -4px;font:700 17px var(--pj,inherit);letter-spacing:-.015em;color:#0f1b3d}
+.psec[hidden]{display:none}
+.ppills{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -16px;padding:4px 16px 10px;scrollbar-width:none}
+.ppills::-webkit-scrollbar{display:none}
+.ppill{flex:none;scroll-snap-align:start;display:flex;align-items:center;gap:10px;height:52px;padding:0 18px 0 7px;border-radius:999px;border:1px solid rgba(255,255,255,.9);cursor:pointer;font:600 14px var(--pj,inherit);color:#0f1b3d;white-space:nowrap;box-shadow:0 8px 18px -14px rgba(15,27,61,.45)}
+.ppill .pdot{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:#fff}
+.ppill .pdot svg{width:19px;height:19px}
+.ppill:active{transform:scale(.97)}
+.ppill.c-b{background:#dfe7ff}.ppill.c-b .pdot{color:#2f5bf0}
+.ppill.c-g{background:#d8f3e3}.ppill.c-g .pdot{color:#1f9d57}
+.ppill.c-v{background:#ebe3ff}.ppill.c-v .pdot{color:#7a4ff0}
+.ppill.c-a{background:#ffefd6}.ppill.c-a .pdot{color:#d9820b}
+.ppill.c-p{background:#ffe3ee}.ppill.c-p .pdot{color:#d6336c}
+
+/* regalo */
+html[data-theme="claro"] #vHome .promo{border-radius:20px;background:linear-gradient(100deg,#fff7e6,#fffdf7);border:1px solid #fbe7bd;box-shadow:none}
+
+/* tarjeta de sucursal tipo ficha */
+.pplaces{display:grid;gap:14px}
+#cPlaceList{display:grid;gap:14px}
+.pplace{border-radius:28px;background:#fff;padding:8px;box-shadow:0 1px 2px rgba(15,27,61,.05),0 20px 44px -28px rgba(15,27,61,.4)}
+.pmap{position:relative;height:120px;border-radius:22px;overflow:hidden;
+  background:linear-gradient(0deg,rgba(255,255,255,.0),rgba(255,255,255,0)),
+   repeating-linear-gradient(28deg,transparent 0 38px,rgba(120,140,190,.18) 38px 40px),
+   repeating-linear-gradient(-62deg,transparent 0 54px,rgba(120,140,190,.14) 54px 56px),
+   linear-gradient(160deg,#e9eef8,#f5f7fb)}
+.pplace.big .pmap{height:150px}
+.pmap i{position:absolute;border-radius:50%;border:2px solid}
+.pmap .r1{width:46px;height:46px;left:14%;top:18%;border-color:rgba(56,102,245,.5);background:rgba(56,102,245,.08)}
+.pmap .r2{width:30px;height:30px;left:62%;top:58%;border-color:rgba(47,191,113,.6);background:rgba(47,191,113,.08)}
+.pmap .r3{width:86px;height:86px;right:6%;top:-14%;border-color:rgba(122,79,240,.35);background:rgba(122,79,240,.06)}
+.pmap .ppin{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:grid;place-items:center;width:46px;height:46px;border-radius:50%;background:#2f5bf0;color:#fff;box-shadow:0 0 0 10px rgba(47,91,240,.15),0 0 0 22px rgba(47,91,240,.07)}
+.pmap .ppin svg{width:22px;height:22px}
+.pbody{display:flex;flex-direction:column;gap:6px;padding:14px 10px 8px}
+.ptag{align-self:flex-start;padding:6px 12px;border-radius:999px;background:#d8f3e3;color:#1f7a47;font:600 12px var(--pj,inherit)}
+.pbody>b{font:700 17px var(--pj,inherit);letter-spacing:-.015em;color:#0f1b3d;margin-top:2px}
+.pbody>small{display:flex;align-items:center;gap:7px;font:500 13px/1.35 var(--pj,inherit);color:#5b6680}
+.pbody .pi{display:grid;flex:none;color:#8089a1}.pbody .pi svg{width:15px;height:15px}
+.prow{display:flex;align-items:center;gap:10px;margin-top:8px}
+.prow .pbtn{flex:1}
+.pround{display:grid;place-items:center;width:46px;height:46px;border-radius:50%;background:#f1f4fb;color:#0f1b3d;text-decoration:none}.pround svg{width:20px;height:20px}
+
+/* barra flotante de abajo */
+.ptab{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:20;display:flex;gap:6px;padding:6px;border-radius:999px;
+  background:rgba(255,255,255,.72);-webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%);
+  border:1px solid rgba(255,255,255,.9);box-shadow:0 18px 40px -18px rgba(15,27,61,.45),0 2px 6px rgba(15,27,61,.06)}
+.ptab[hidden]{display:none}
+.ptab button{display:grid;place-items:center;width:50px;height:50px;border-radius:50%;border:0;background:#f1f4fb;color:#3a4766;cursor:pointer}
+.ptab button svg{width:22px;height:22px}
+.ptab button.on{background:linear-gradient(180deg,#4d79ff,#2f5bf0);color:#fff;box-shadow:0 8px 18px -8px rgba(47,91,240,.8)}
+html:not([data-theme="claro"]) .ptab{background:rgba(20,24,32,.8);border-color:rgba(255,255,255,.1)}
+html:not([data-theme="claro"]) .ptab button{background:rgba(255,255,255,.08);color:#dfe4ee}
+
+/* otras vistas: mismas tarjetas blancas */
+html[data-theme="claro"] #vMine .mcard,html[data-theme="claro"] #vTurno .fbody,html[data-theme="claro"] #vFlow .fbody{border-radius:24px}
+html[data-theme="claro"] #cli .cli-h{letter-spacing:-.03em}
+@media (min-width:640px){.ppills{margin:0;padding:4px 0 10px;flex-wrap:wrap}.pplaces .pplace.big{display:grid;grid-template-columns:1fr 1fr;align-items:stretch}.pplace.big .pmap{height:auto;min-height:150px}}
 </style>
 
 <script>document.documentElement.dataset.mode = ((/#(taller|cliente)\b/.exec(location.hash) || [])[1]) || (() => { try { return JSON.parse(localStorage.getItem('kk.mode')); } catch { return null; } })() || 'cliente';</script>
@@ -802,11 +921,17 @@ html[data-theme="claro"] #vHome .promo{border-radius:18px;background:linear-grad
   </div>
   <div class="cli-wrap">
     <section class="cview" id="vHome">
-      <div class="hero"><span class="cli-k">Cerrajería digital</span><h1 class="cli-h">¿Qué le pasó a tu llave?</h1><p class="cli-p">Contanos en pocos toques, te mandamos la cotización por WhatsApp y después elegís el turno.</p></div>
+      <div class="hero phero"><span class="cli-k" id="cHi">Cerrajería digital</span><h1 class="cli-h">¿Qué le pasó a tu llave?</h1><p class="cli-p">Contanos en pocos toques, te mandamos la cotización por WhatsApp y después elegís el turno.</p>
+        <label class="psearch"><span class="psi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></svg></span><input id="cFind" type="search" autocomplete="off" placeholder="Buscá tu auto, ej. Onix 2019" aria-label="Buscá tu auto"><span class="pfil" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 7h9M18 7h1M5 17h3M12 17h7"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></span></label>
+        <div class="pfres" id="cFindRes" hidden></div>
+        <div class="pcar" id="cCarPick" hidden></div></div>
+      <button class="pstat" id="cStat" hidden></button>
       <div id="cNotice" class="mlist" hidden></div>
       <div class="slist" id="cTiles"></div>
       <button class="promo" id="cPromo" hidden></button>
       <div class="hlinks"><button id="cMine" class="hl"><span class="hi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l2-5h12l2 5v6H4z"/><path d="M4 11h16M7 17v2M17 17v2"/><circle cx="8" cy="14" r="1"/><circle cx="16" cy="14" r="1"/></svg></span><span><b>Mis llaves</b><small id="cMineS">Tus autos y pedidos</small></span></button><button id="cPlaces" class="hl"><span class="hi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0113 0c0 5-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg></span><span><b>Sucursales</b><small id="cPlacesS">Horarios y cómo llegar</small></span></button></div>
+      <h2 class="psec" id="cSucT" hidden>Sucursal más cerca</h2>
+      <div id="cSucHome" class="pplaces"></div>
       <p class="cnote" id="cEj" hidden>Los precios que ves son de ejemplo hasta que el taller cargue los suyos.</p>
     </section>
 
@@ -869,6 +994,7 @@ html[data-theme="claro"] #vHome .promo{border-radius:18px;background:linear-grad
       <button id="encRot" class="cside" aria-label="Dar vuelta la foto" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4h4"/></svg></button>
     </div>
   </div>
+  <nav class="ptab" id="cTab" aria-label="Menú"><button data-tab="home" aria-label="Inicio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-6.5 8 6.5V20H14v-5h-4v5H4z"/></svg></button><button data-tab="mine" aria-label="Mis llaves"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l2-5h12l2 5v6H4z"/><path d="M4 11h16M7 17v2M17 17v2"/><circle cx="8" cy="14" r="1"/><circle cx="16" cy="14" r="1"/></svg></button><button data-tab="places" aria-label="Sucursales"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0113 0c0 5-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg></button><button data-tab="consulta" aria-label="Consultar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 5.5h15v10h-8l-4.5 3.5v-3.5H4.5z"/></svg></button></nav>
   <nav class="cnav" id="cNav" aria-label="Pasos" hidden><button id="cBack">Volver</button><button id="cNext" class="pri">Seguir</button></nav>
 </div>
 
@@ -2760,11 +2886,11 @@ let CFG = cfgLoad();
 const money = n => '$' + Math.round(+n || 0).toLocaleString('es-AR');
 // Servicios contados como le pasa a la gente, sin palabras técnicas (llave, telemando, carcasa, chip las define el taller).
 const SVCS = {
-  copia: { g: 'Copia de la que tengo', t: 'Quiero otra llave igual', s: 'Una copia de la que ya tengo', steps: ['auto', 'foto', 'donde', 'datos', 'resumen'] },
-  reposicion: { g: 'O me la robaron', t: 'Perdí mi llave', s: 'O me la robaron', steps: ['auto', 'otra', 'donde', 'datos', 'resumen'] },
-  carcasa: { g: 'Partida o sin botones', t: 'Se rompió mi llave', s: 'Está partida, gastada o se le salen los botones', steps: ['auto', 'foto', 'donde', 'datos', 'resumen'] },
-  pila: { g: 'Casi siempre es la pila', t: 'El control no abre de lejos', s: 'Casi siempre es la pila', steps: ['auto', 'donde', 'datos', 'resumen'] },
-  consulta: { t: 'No sé qué necesito', s: 'Contanos y te asesoramos', steps: ['auto', 'foto', 'datos', 'resumen'] }
+  copia: { p: 'Copia', g: 'Copia de la que tengo', t: 'Quiero otra llave igual', s: 'Una copia de la que ya tengo', steps: ['auto', 'foto', 'donde', 'datos', 'resumen'] },
+  reposicion: { p: 'Perdí mi llave', g: 'O me la robaron', t: 'Perdí mi llave', s: 'O me la robaron', steps: ['auto', 'otra', 'donde', 'datos', 'resumen'] },
+  carcasa: { p: 'Se rompió mi llave', g: 'Partida o sin botones', t: 'Se rompió mi llave', s: 'Está partida, gastada o se le salen los botones', steps: ['auto', 'foto', 'donde', 'datos', 'resumen'] },
+  pila: { p: 'El control no abre', g: 'Casi siempre es la pila', t: 'El control no abre de lejos', s: 'Casi siempre es la pila', steps: ['auto', 'donde', 'datos', 'resumen'] },
+  consulta: { p: 'No sé qué necesito', t: 'No sé qué necesito', s: 'Contanos y te asesoramos', steps: ['auto', 'foto', 'datos', 'resumen'] }
 };
 const I = p => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
 const ICO = {
@@ -2884,11 +3010,34 @@ function stepHTML(st) {
   }
   return '';
 }
-function show(v) { C.view = v; if (v !== 'flow' && MAP.el && MAP.el.parentNode) MAP.el.remove(); for (const x of document.querySelectorAll('.cview')) x.classList.toggle('show', x.id === 'v' + v[0].toUpperCase() + v.slice(1)); $('cNav').hidden = v !== 'flow'; $('cli').scrollTop = 0; }
+function tabSync(v) { const t = $('cTab'); if (!t) return; t.hidden = !['home', 'mine', 'places'].includes(v); for (const b of t.querySelectorAll('[data-tab]')) b.classList.toggle('on', b.dataset.tab === v); }
+function show(v) { tabSync(v); C.view = v; if (v !== 'flow' && MAP.el && MAP.el.parentNode) MAP.el.remove(); for (const x of document.querySelectorAll('.cview')) x.classList.toggle('show', x.id === 'v' + v[0].toUpperCase() + v.slice(1)); $('cNav').hidden = v !== 'flow'; $('cli').scrollTop = 0; }
 const ESTADO_TXT = { nuevo: 'Esperando cotización', cotizar: 'Esperando cotización', cotizado: 'Cotizado', confirmado: 'Confirmado', listo: 'Listo' };
+let HOMECAR = null;
+const PCOL = { copia: 'b', reposicion: 'g', carcasa: 'v', pila: 'a', consulta: 'p' };
+function sucCard(s, d, big) {
+  const wa = waDigits(s);
+  return `<div class="pplace${big ? ' big' : ''}"><div class="pmap" aria-hidden="true"><i class="r1"></i><i class="r2"></i><i class="r3"></i><span class="ppin">${ICO.pin}</span></div><div class="pbody"><span class="ptag">Cerrajería · llaves y controles</span><b>${esc(s.nombre)}</b><small><span class="pi">${ICO.pin}</span>${esc(s.direccion)}${d != null ? ` (${d.toFixed(1)} km)` : ''}${s.zona ? ' · ' + esc(s.zona) : ''}</small>${s.horario ? `<small><span class="pi">${ICO.cal}</span>${esc(s.horario)}</small>` : ''}<div class="prow"><a class="pbtn" href="${esc(mapsUrl(s))}" target="_blank" rel="noopener">Cómo llegar</a>${wa ? `<a class="pround" href="https://wa.me/${wa}" target="_blank" rel="noopener" aria-label="WhatsApp">${ICO.consulta}</a>` : ''}</div></div></div>`;
+}
+function carPickRender() {
+  const b = $('cCarPick'); if (!b) return;
+  b.hidden = !HOMECAR; b.innerHTML = HOMECAR ? `<span>Tu auto: <b>${esc([HOMECAR.marca, HOMECAR.modelo].filter(Boolean).join(' '))}</b>. Ahora elegí qué necesitás.</span><button type="button" id="cCarX" aria-label="Quitar el auto">✕</button>` : '';
+}
+function findRender() {
+  const i = $('cFind'), r = $('cFindRes'); if (!i || !r) return;
+  const q = i.value.trim().replace(/\b(19|20)\d{2}\b/, '').trim(), list = q ? sugModelos('', q, 5) : [];
+  r.innerHTML = list.map(x => `<button type="button" data-fm="${esc(x.marca)}" data-fo="${esc(x.modelo)}"><b>${esc(x.modelo || x.marca)}</b>${x.modelo ? `<small>${esc(x.marca)}</small>` : ''}</button>`).join('') || (q ? '<p>No lo encontramos: igual podés elegir el servicio y escribirlo después.</p>' : '');
+  r.hidden = !r.innerHTML;
+}
 function renderHome() {
-  $('cTiles').innerHTML = `<div class="sgrid">${['copia', 'reposicion', 'carcasa', 'pila'].map(k => `<button class="stile" data-svc="${k}"><span class="ti">${ICO[k]}</span><span class="st"><b>${SVCS[k].t}</b><small>${SVCS[k].g}</small></span><span class="cv">${ICO.chev}</span></button>`).join('')}</div>` +
-    `<button class="srow alt" data-svc="consulta"><span class="ti">${ICO.consulta}</span><span class="st"><b>${SVCS.consulta.t}</b><small>${SVCS.consulta.s}</small></span><span class="cv">${ICO.chev}</span></button>`;
+  const me = LS.get('cliMe', {}), nom = (me.nombre || '').trim().split(/\s+/)[0];
+  $('cHi').textContent = nom ? `Hola, ${nom}` : 'Cerrajería digital';
+  carPickRender();
+  $('cTiles').innerHTML = `<div class="pfeat"><span class="pkick">Lo más pedido</span><b>${SVCS.copia.t}</b><small>Sacale una foto con la guía y te cotizamos por WhatsApp.</small><span class="pfart" aria-hidden="true"><i></i><i>${ICO.copia}</i></span><button class="pbtn" data-svc="copia">Empezar</button></div>` +
+    `<h2 class="psec">Otros servicios</h2><div class="ppills">${['reposicion', 'carcasa', 'pila', 'consulta'].map(k => `<button class="ppill c-${PCOL[k]}" data-svc="${k}"><span class="pdot">${ICO[k]}</span>${SVCS[k].p}</button>`).join('')}</div>` +
+    '';
+  const o = sucOrder(); $('cSucT').hidden = !o.length; $('cSucT').textContent = o.length > 1 ? 'Sucursal más cerca' : 'Nuestra sucursal';
+  $('cSucHome').innerHTML = o.length ? sucCard(o[0].s, o[0].d, true) : '';
   const pr = $('cPromo'); pr.hidden = !CFG.pilaBonificada;
   pr.innerHTML = `<span class="pz">Regalo</span><span>Con tu llave nueva, copia o arreglo, te cambiamos la pila sin cargo.</span>`;
   const g = LS.get('garage', []), h = LS.get('cliHist', []);
@@ -2903,6 +3052,9 @@ function renderHome() {
   if (!nx && pend) n.push(`<div class="mcard"><span class="cli-k">Tu pedido</span><b>${esc(SVC_TXT(pend.servicio))} · ${esc(carOf(pend))}</b><small>Cuando te llegue la cotización por WhatsApp, elegí el día y el horario acá.</small><div class="row"><button class="pri" data-tq="${esc(pend.id)}">Elegir turno</button></div></div>`);
   if (old >= 0) n.push(`<div class="mcard"><b>Ya pasó casi un año desde que cambiaste la pila de tu ${esc([g[old].marca, g[old].modelo].filter(Boolean).join(' '))}</b><small>Cambiarla a tiempo evita quedarte con el control sin andar.</small><div class="row"><button class="pri" data-mg="${old}" data-svc="pila">Pedir cambio de pila</button></div></div>`);
   $('cNotice').innerHTML = n.join(''); $('cNotice').hidden = !n.length;
+  const st = $('cStat'), np = h.filter(r => !r.turno).length;
+  st.hidden = !h.length || !!n.length;
+  st.innerHTML = `<span class="psic">${ICO.cal}</span><span>${np ? `Tenés ${np} pedido${np > 1 ? 's' : ''} esperando cotización` : `Tenés ${h.length} pedido${h.length > 1 ? 's' : ''} guardado${h.length > 1 ? 's' : ''}`}</span><span class="psar">${ICO.chev}</span>`;
 }
 $('cNotice').addEventListener('click', e => { const tq = e.target.closest('[data-tq]'); if (tq) { openTurno(tq.dataset.tq, null); return; } const b = e.target.closest('[data-mg]'); if (!b) return; const v = LS.get('garage', [])[+b.dataset.mg]; if (!v) return; const known = BRANDS.includes(v.marca); Object.assign(C, { marca: known ? v.marca : 'Otra', marcaOtra: known ? '' : v.marca, modelo: v.modelo, anio: v.anio || '' }); startSvc(b.dataset.svc, true); });
 function cliRender() {
@@ -2980,7 +3132,15 @@ function startSvc(k, keepCar) {
   const o = sucOrder(); if (o[0]) C.suc = o[0].i;
   cliSave(); trEv('servicio', SVC_TXT(k)); trPaso('servicio'); cliRender();
 }
-$('cTiles').addEventListener('click', e => { const b = e.target.closest('[data-svc]'); if (b) startSvc(b.dataset.svc); });
+function startFromHome(k) { startSvc(k); if (HOMECAR) { setCar(HOMECAR.marca, HOMECAR.modelo); if (HOMECAR.anio) C.anio = HOMECAR.anio; HOMECAR = null; const f = $('cFind'); if (f) f.value = ''; cliSave(); cliRender(); } }
+$('cTiles').addEventListener('click', e => { const b = e.target.closest('[data-svc]'); if (b) startFromHome(b.dataset.svc); });
+$('cFind').addEventListener('input', findRender);
+$('cFind').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); const f = $('cFindRes').querySelector('[data-fm]'); if (f) f.click(); } });
+$('cFindRes').addEventListener('pointerdown', e => { if (e.target.closest('button')) e.preventDefault(); });
+$('cFindRes').addEventListener('click', e => { const b = e.target.closest('[data-fm]'); if (!b) return; const y = /\b((?:19|20)\d{2})\b/.exec($('cFind').value); HOMECAR = { marca: b.dataset.fm, modelo: b.dataset.fo, anio: y ? y[1] : '' }; $('cFind').value = [b.dataset.fm, b.dataset.fo].filter(Boolean).join(' ') + (y ? ' ' + y[1] : ''); $('cFindRes').hidden = true; $('cFind').blur(); carPickRender(); trEv('buscó auto', $('cFind').value); const t = $('cTiles'); t.scrollIntoView && t.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+$('cCarPick').addEventListener('click', e => { if (e.target.closest('#cCarX')) { HOMECAR = null; $('cFind').value = ''; carPickRender(); } });
+$('cStat').addEventListener('click', () => { C.view = 'mine'; cliRender(); });
+$('cTab').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (!b) return; const t = b.dataset.tab; if (t === 'consulta') { startFromHome('consulta'); return; } C.view = t; cliSave(); cliRender(); });
 $('cPromo').addEventListener('click', () => startSvc('copia'));
 $('cHomeBtn').addEventListener('click', () => { C.view = 'home'; cliSave(); cliRender(); });
 $('cMine').addEventListener('click', () => { C.view = 'mine'; cliRender(); });
@@ -3002,7 +3162,7 @@ $('cMineList').addEventListener('click', e => {
 function renderPlaces() {
   CFG = cfgLoad();
   $('cGeo2').hidden = CFG.sucursales.length < 2;
-  $('cPlaceList').innerHTML = sucOrder().map(({ s, d }) => `<div class="mcard"><b>${esc(s.nombre)}${d != null ? ` <span class="km">${d.toFixed(1)} km</span>` : ''}</b><small>${esc(s.direccion)}${s.zona ? ' · ' + esc(s.zona) : ''}</small>${s.horario ? `<small>${esc(s.horario)}</small>` : ''}<div class="row"><a class="btn" href="${esc(mapsUrl(s))}" target="_blank" rel="noopener">Cómo llegar</a>${waDigits(s) ? `<a class="btn" href="https://wa.me/${waDigits(s)}" target="_blank" rel="noopener">WhatsApp</a>` : ''}</div></div>`).join('') || '<p class="cli-p">Todavía no hay sucursales cargadas.</p>';
+  $('cPlaceList').innerHTML = sucOrder().map(({ s, d }) => sucCard(s, d, false)).join('') || '<p class="cli-p">Todavía no hay sucursales cargadas.</p>';
 }
 
 // --- fotos ---
@@ -3057,7 +3217,7 @@ function buildReg() {
   if (withKey) { const f = C.fotoUrl ? { dataUrl: C.fotoUrl, w: S.W, h: S.H } : photoData(); foto = { nombre: S.name, tipo: 'image/jpeg', anchoPx: f.w, altoPx: f.h, dataUrl: f.dataUrl, de: 'llave' }; }
   else if (C.svc !== 'copia' && C.cfotoUrl) foto = { nombre: C.svc + '.jpg', tipo: 'image/jpeg', dataUrl: C.cfotoUrl, de: C.svc === 'carcasa' ? 'carcasa' : 'consulta' };
   const r = {
-    tipo: 'kioskeys-registro', version: 4, id: newId(), creado: new Date().toISOString(), herramienta: 'KiosKeys v1.1',
+    tipo: 'kioskeys-registro', version: 4, id: newId(), creado: new Date().toISOString(), herramienta: 'KiosKeys v1.2',
     servicio: C.svc, vehiculo: { marca: cliBrand(), modelo: C.modelo.trim(), anio: C.anio.trim() },
     llave: { perfilId: null, nombre: 'La elige el taller', otraLlave: C.svc === 'reposicion' ? C.otra : null },
     pila: C.svc === 'pila' || C.pila, pilaBonificada: pilaBon() && C.pila,
