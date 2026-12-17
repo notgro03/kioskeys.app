@@ -1666,6 +1666,34 @@ const DEFAULT_PROFILES = [{
   cantidadPosiciones: 10, cantidadNiveles: 5, posicionesMm: [], niveles: [], verificado: false,
   fuente: "Lishi VA2T de 10 cortes y 5 profundidades, para puerta y baúl (uhs-hardware.com).",
   notas: "Solo estructura: faltan las posiciones y los niveles en mm."
+}, {
+  id: "TOY43-8", nombre: "TOY43 · Toyota · 8 cortes, 4 niveles (borde)", vehiculos: ["Toyota Corolla (1993-2001)", "Toyota Camry (1992-2002)", "Toyota RAV4 (1994-2005)", "Toyota 4Runner (1996-2002)", "Toyota Land Cruiser (1998-2002)", "Toyota Celica (1990-2005)", "Toyota Avalon (1995-2005)", "Toyota Tacoma (1995-2004)", "Toyota Tundra (2000-2003)", "Toyota Sienna (1998-2003)", "Toyota Prius (2001-2003)"], origen: "hombro",
+  fuenteVehiculos: "Lista de vehículos del Lishi TOY43 8 cortes, puerta y baúl (topkeysupply.com).",
+  cantidadPosiciones: 8, cantidadNiveles: 4, serieCodigos: "10001-15000",
+  posicionesMm: [9.35, 11.66, 13.94, 16.26, 18.54, 20.85, 23.14, 25.45],
+  niveles: [{ n: 1, mm: 8.20 }, { n: 2, mm: 7.59 }, { n: 3, mm: 7.01 }, { n: 4, mm: 6.40 }],
+  canal: { tipo: 'borde', sentido: 1, rango: 'niveles', metodo: 'gradiente' }, verificado: false,
+  fuente: "Hoja técnica TOY43AT4 de CLK Supplies, serie 10001-15000: 8 espacios (0,368 a 1,002) y 4 profundidades (0,323 · 0,299 · 0,276 · 0,252). La hoja no dice la unidad: se tomó como pulgadas (lo habitual en esas hojas) y se pasó a mm.",
+  notas: "Llave de corte en el borde, no de canal. Los niveles son el ancho que queda de la hoja en cada corte. Que las posiciones se miden desde el hombro es lo habitual en Toyota, pero la hoja no lo dice. Sin verificar: falta comparar con una llave real o con la máquina."
+}, {
+  id: "TOY43-10", nombre: "TOY43 · Toyota · 10 cortes, 4 niveles (borde)", vehiculos: ["Toyota"], origen: "hombro",
+  cantidadPosiciones: 10, cantidadNiveles: 4, serieCodigos: "50000-69999",
+  posicionesMm: [10.26, 11.66, 13.74, 15.14, 17.25, 18.64, 20.75, 22.15, 24.26, 25.65],
+  niveles: [{ n: 1, mm: 8.20 }, { n: 2, mm: 7.54 }, { n: 3, mm: 6.91 }, { n: 4, mm: 6.25 }],
+  canal: { tipo: 'borde', sentido: 1, rango: 'niveles', metodo: 'gradiente' }, verificado: false,
+  fuente: "Hojas técnicas TOY43AT4 y TOY44D de CLK Supplies, serie 50000-69999: 10 espacios (0,404 a 1,010) y 4 profundidades (0,323 · 0,297 · 0,272 · 0,246). Unidad tomada como pulgadas y pasada a mm.",
+  notas: "Los cortes van alternados entre las dos caras (por eso los espacios no son parejos). Llave de borde, no de canal. Sin verificar."
+}, {
+  id: "TOY48-10", nombre: "TOY48 · Toyota/Lexus · 10 cortes, 4 pistas internas (sin medidas)", vehiculos: ["Lexus ES", "Lexus GS", "Lexus GX", "Lexus IS", "Lexus LS", "Lexus LX", "Lexus RX", "Lexus SC"], origen: "por confirmar",
+  cantidadPosiciones: 10, cantidadNiveles: null, posicionesMm: [], niveles: [], verificado: false,
+  fuente: "Lishi TOY48: alta seguridad, 10 cortes, 4 pistas internas, puerta (clksupplies.com). La lista de vehículos de esa página trae solo Lexus.",
+  notas: "Solo estructura: faltan las posiciones, la cantidad de niveles y sus medidas en mm."
+}, {
+  id: "NSN14-10", nombre: "NSN14 · Nissan · 10 cortes (sin medidas)", vehiculos: ["Nissan Frontier", "Nissan Sentra", "Nissan Versa", "Nissan X-Trail", "Nissan Murano", "Nissan Pathfinder", "Nissan Altima", "Nissan Juke"], origen: "por confirmar",
+  cantidadPosiciones: 10, cantidadNiveles: null, posicionesMm: [], niveles: [], verificado: false,
+  fuenteVehiculos: "Lista del Lishi NSN14/DA34 de puerta (americankeysupply.com, art. 11608): Frontier, Sentra, Versa, X-Trail, Murano, Pathfinder, Altima y Juke entre otros.",
+  fuente: "Lishi NSN14/DA34: 10 cortes, posiciones 1 a 10 (americankeysupply.com).",
+  notas: "Llave de corte en el borde. Solo estructura: faltan las posiciones y los niveles en mm."
 }];
 const SYN_PROFILE = {
   id: "SINT-8", nombre: "Sintético · prueba del algoritmo", vehiculos: ["Datos sintéticos"], origen: "punta",
