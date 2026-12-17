@@ -1,4 +1,4 @@
-# KiosKeys v1.3 · Cómo hacer que los pedidos de TODOS los clientes lleguen al panel
+# KiosKeys v1.4 · Cómo hacer que los pedidos de TODOS los clientes lleguen al panel
 
 Dentro de claude.ai, la app guarda pedidos y visitas en la base de datos de la página, pero solo pueden escribir ahí
 las personas que la abren con una cuenta de Claude que vos invitaste. Para que llegue cualquier cliente, la app tiene
@@ -8,7 +8,8 @@ que estar en tu sitio y mandar todo a una planilla de Google tuya (gratis). Son 
 2. Menú Extensiones > Apps Script. Borrá lo que aparece y pegá todo el archivo panel-google.gs. Guardá.
 3. Ícono de engranaje (Configuración del proyecto) > Propiedades de la secuencia de comandos > Agregar:
    nombre PANEL_KEY, valor una clave larga que solo sepas vos (no es el PIN del panel).
-   Para que te llegue un mail con cada pedido nuevo, agregá también: nombre ADMIN_MAIL, valor tu correo.
+   El mail con cada pedido nuevo y cada turno confirmado va a la cuenta de Google dueña de la planilla. Si lo querés
+   en otro correo, agregá también: nombre ADMIN_MAIL, valor ese correo.
 4. Botón Implementar > Nueva implementación > tipo "Aplicación web".
    Ejecutar como: Yo. Quién tiene acceso: Cualquier usuario. Implementar y aceptar los permisos que pide Google
    (pide usar la planilla, una carpeta de Drive para las fotos y mandar mails para el aviso de pedidos nuevos).
@@ -25,7 +26,12 @@ Qué queda en la planilla:
 - Hoja Visitas: cada visita a la app, aunque no termine: hasta qué paso llegó, clics, intentos y fallas de la foto, equipo.
 - Hoja Ajustes: sucursales, horarios y textos que ven los clientes. De los precios solo se manda el "desde" de los
   extras (carcasa nueva, llave de repuesto, arreglo de botones), que el cliente ve como oferta.
-- Mail: con ADMIN_MAIL cargado, te llega un mail por cada pedido nuevo con el servicio, el auto, el carrito y el WhatsApp.
+- Mail: te llega un mail por cada pedido nuevo (servicio, auto, carrito y WhatsApp) y otro cuando el cliente elige turno.
+
+Cotización (v1.4): en el panel ves la foto de la llave y la de la carcasa, sumás lo que le querés ofrecer (carcasa nueva,
+otra llave, botones), ajustás el precio de cada cosa y tocás "Mandar cotización". Queda guardada en la planilla y al
+cliente le aparece en la app (solo a él, con el código de su pedido); también se abre WhatsApp con el mismo texto.
+Cuando elige día y horario, el pedido pasa a Confirmado en la planilla y en el panel.
 
 Seguridad: cualquiera puede mandar un pedido (como un formulario web). Solo con la clave se pueden leer pedidos,
 visitas y fotos o cambiar los ajustes. El PIN del panel protege la app en tu equipo.

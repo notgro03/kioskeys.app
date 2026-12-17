@@ -1,10 +1,12 @@
 /**
- * KiosKeys v1.3 · Planilla de Google para recibir los pedidos y el seguimiento de TODOS los clientes.
+ * KiosKeys v1.4 · Planilla de Google para recibir los pedidos y el seguimiento de TODOS los clientes.
  * Va en una planilla de Google tuya: Extensiones > Apps Script > pegar este archivo > Implementar como "Aplicación web".
  * Guarda:  hoja "Pedidos" (uno por fila), hoja "Visitas" (cada visita a la app, aunque no termine) y hoja "Ajustes".
  *          Las fotos de las llaves van a una carpeta de tu Drive llamada "KiosKeys fotos".
  * Aviso por mail (v1.3): en Propiedades de la secuencia de comandos agregá ADMIN_MAIL con tu correo y te llega un mail
  *            con cada pedido nuevo (servicio, auto, carrito y WhatsApp del cliente). La primera vez Google pide permiso para mandar mails.
+ * Cotización (v1.4): el precio que ponés en el panel queda en el pedido y el cliente lo ve en su app (solo ese cliente,
+ *            con el código de su pedido). Cuando elige el turno, también llega a la planilla.
  * Seguridad: cualquiera puede MANDAR un pedido (como cualquier formulario web), pero solo quien tiene la CLAVE del
  *            panel puede LEER pedidos, visitas y fotos, o cambiar los ajustes. La clave se carga en
  *            Configuración del proyecto > Propiedades de la secuencia de comandos > PANEL_KEY.
@@ -43,7 +45,9 @@ function doPost(e) {
   const lock = LockService.getScriptLock(); lock.waitLock(20000);
   try {
     const b = JSON.parse(e.postData.contents || '{}'), op = b.op, id = limpio_(b.id); let d = b.data || {};
-    if (!HOJAS[op] || !id) return salida_({ error: 'pedido inválido' });
+    if (!id) return salida_({ error: 'pedido inválido' });
+    if (op === 'cotizacion' || op === 'turno') return cambiar_(op, id, d, b.key);
+    if (!HOJAS[op]) return salida_({ error: 'pedido inválido' });
     if (op === 'ajustes') {
       if (!clave_() || b.key !== clave_()) return salida_({ error: 'clave' });
       const j = JSON.stringify(d); if (j.length > MAX_CELDA) return salida_({ error: 'muy grande' });
@@ -61,7 +65,9 @@ function doPost(e) {
         d = Object.assign({}, d, { foto2: Object.assign({}, d.foto2, { dataUrl: null, enDrive: true, driveId: f.getId() }) });
       }
       const j = JSON.stringify(d); if (j.length > MAX_CELDA) return salida_({ error: 'muy grande' });
-      const c = d.cliente || {}, a = d.vehiculo || {}, nuevo = !fila_(hoja_('Pedidos'), id);
+      const hp = hoja_('Pedidos'), rp = fila_(hp, id);
+      if (rp) { try { const viejo = JSON.parse(hp.getRange(rp, 9).getValue()); if (viejo.cotizacion && !d.cotizacion) d = Object.assign({}, d, { cotizacion: viejo.cotizacion, estado: viejo.estado }); if (viejo.foto && viejo.foto.driveId && !(d.foto && d.foto.driveId)) d = Object.assign({}, d, { foto: viejo.foto }); if (viejo.foto2 && viejo.foto2.driveId && !(d.foto2 && d.foto2.driveId)) d = Object.assign({}, d, { foto2: viejo.foto2 }); } catch (x) {} }
+      const c = d.cliente || {}, a = d.vehiculo || {}, nuevo = !rp;
       if (nuevo) avisar_(d);
       poner_(hoja_('Pedidos'), id, [id, d.creado || new Date().toISOString(), d.estado || 'nuevo', d.servicio || '', [a.marca, a.modelo, a.anio].filter(Boolean).join(' '), c.nombre || '', c.whatsapp || '', (d.lugar && d.lugar.sucursal) || '', j]);
       return salida_({ ok: true });
@@ -75,9 +81,33 @@ function doPost(e) {
   finally { lock.releaseLock(); }
 }
 
-// mail al dueño con cada pedido nuevo (si cargó ADMIN_MAIL)
+// v1.4 · la cotización (con la clave del panel) y el turno que eligió el cliente (con el código de su pedido)
+function cambiar_(op, id, d, key) {
+  const h = hoja_('Pedidos'), r = fila_(h, id); if (!r) return salida_({ error: 'no está' });
+  const p = JSON.parse(h.getRange(r, 9).getValue());
+  if (op === 'cotizacion') {
+    if (!clave_() || key !== clave_()) return salida_({ error: 'clave' });
+    const precio = Math.round(+d.precio || 0); if (!precio) return salida_({ error: 'precio' });
+    p.cotizacion = { precio: precio, items: Array.isArray(d.items) ? d.items.slice(0, 12).map(x => ({ t: String(x.t || '').slice(0, 80), precio: Math.round(+x.precio || 0) })) : null, nota: String(d.nota || '').slice(0, 300), fecha: new Date().toISOString() };
+    if (!['confirmado', 'listo'].includes(p.estado)) p.estado = 'cotizado';
+  } else {
+    if (!p.tk || d.tk !== p.tk) return salida_({ error: 'código' });
+    const t = d.turno || {}; p.turno = { fecha: String(t.fecha || '').slice(0, 10), franja: String(t.franja || '').slice(0, 20) };
+    if (d.lugar && d.lugar.modo === 'local') p.lugar = { modo: 'local', sucursal: String(d.lugar.sucursal || '').slice(0, 80), direccion: String(d.lugar.direccion || '').slice(0, 160) };
+    p.estado = 'confirmado'; p.confirmado = new Date().toISOString(); avisarTurno_(p);
+  }
+  h.getRange(r, 3).setValue(p.estado); h.getRange(r, 9).setValue(JSON.stringify(p));
+  return salida_({ ok: true });
+}
+function adminMail_() { const m = PropertiesService.getScriptProperties().getProperty('ADMIN_MAIL'); if (m) return m; try { return Session.getEffectiveUser().getEmail(); } catch (e) { return ''; } }
+function avisarTurno_(p) {
+  const to = adminMail_(); if (!to) return;
+  try { const a = p.vehiculo || {}, c = p.cliente || {}; MailApp.sendEmail(to, 'KiosKeys: turno confirmado · ' + [a.marca, a.modelo, a.anio].filter(Boolean).join(' '), 'El cliente ' + (c.nombre || '') + ' (' + (c.whatsapp || '') + ') eligió turno para el ' + p.turno.fecha + ' a las ' + p.turno.franja + ' h' + (p.lugar && p.lugar.sucursal ? ' en ' + p.lugar.sucursal : '') + '.\nCotización: $' + ((p.cotizacion && p.cotizacion.precio) || '') + '.'); } catch (e) {}
+}
+
+// mail al dueño con cada pedido nuevo (ADMIN_MAIL, o si no está cargado, la cuenta dueña de la planilla)
 function avisar_(d) {
-  const to = PropertiesService.getScriptProperties().getProperty('ADMIN_MAIL'); if (!to) return;
+  const to = adminMail_(); if (!to) return;
   try {
     const c = d.cliente || {}, a = d.vehiculo || {}, auto = [a.marca, a.modelo, a.anio].filter(Boolean).join(' ');
     const items = (d.items || []).map(x => '- ' + x.t + (x.regalo ? ' (de regalo)' : x.desde ? ' (le mostramos desde $' + x.desde + ')' : '')).join('\n');
@@ -94,6 +124,11 @@ function doGet(e) {
     if (p.op === 'ajustes') {   // público: sucursales, horarios y textos (nunca los precios)
       const h = hoja_('Ajustes'), r = fila_(h, 'app');
       return salida_({ ajustes: r ? JSON.parse(h.getRange(r, 3).getValue()) : null });
+    }
+    if (p.op === 'estado') {   // público solo con el código del pedido: devuelve el estado y la cotización, nada más
+      const h = hoja_('Pedidos'), r = fila_(h, limpio_(p.id)); if (!r) return salida_({ estado: null });
+      const d = JSON.parse(h.getRange(r, 9).getValue()); if (!d.tk || p.tk !== d.tk) return salida_({ estado: null });
+      return salida_({ estado: d.estado || 'nuevo', cotizacion: d.cotizacion || null, turno: d.turno || null });
     }
     if (!clave_() || p.key !== clave_()) return salida_({ error: 'clave' });
     if (p.op === 'todo') {

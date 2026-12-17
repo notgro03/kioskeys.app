@@ -1,5 +1,5 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
-<title>KiosKeys v1.3 · Cerrajería digital</title>
+<title>KiosKeys v1.4 · Cerrajería digital</title>
 <meta name="claude:search" content="App de cerrajería digital para pedir copias de llaves de auto, cambio de carcasa o pila y cotizaciones desde el celular. El cliente saca una foto guiada de la llave sobre una tarjeta y el taller la analiza, cotiza y confirma el turno. Diseño claro y minimalista, parecido a una app de turnos.">
 <meta name="claude:search" content="Herramienta para leer el código de una llave de auto de canal (inserto) a partir de una foto. Se carga la foto, el inserto se encuadra y endereza solo, y la tabla muestra el nivel de cada posición con su confianza. Permite calibrar un perfil con una llave de código conocido y marca las posiciones donde dos métodos de lectura no coinciden. Interfaz oscura, también conocida como decodificador de llaves o lector de cortes. También mide el ancho real de la hoja con una tarjeta de referencia (bancaria o DNI, 85,60 × 53,98 mm) apoyada debajo de la llave. Muestra las combinaciones más probables cuando una posición queda en duda, qué posiciones usa cada cerradura (puerta, encendido, guantera) y tiene tema de colores Kioskeys u oro. Tiene un modo cliente para el celular (elegir el auto y la llave, sacar la foto guiada y mandar un archivo de registro) y un modo taller con bandeja de registros para leer, corregir y marcar verificado cada código, además de un catálogo con el dibujo de la grilla de cada inserto.">
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -965,6 +965,18 @@ html[data-theme="claro"] #cli .pbtn{background:linear-gradient(180deg,#4d79ff,#2
 .pitem.wimg{grid-template-columns:64px 1fr auto auto}
 .pitem .pthumb{width:64px;height:64px;object-fit:cover;border-radius:10px;cursor:pointer;background:#f1f4fb}
 @media (max-width:700px){.pitem.wimg{grid-template-columns:64px 1fr}.pitem.wimg>:nth-child(n+3){grid-column:1/3}}
+/* v1.4 · ofrecer extras desde el panel y cotización en la app del cliente */
+.rofr{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0}
+.rofr .small{width:100%}
+.rofr .chip{border:1px dashed var(--brand,#2563eb);background:transparent;color:var(--brand,#2563eb);border-radius:999px;padding:5px 10px;font-size:13px;cursor:pointer}
+.rofr .chip small{opacity:.75;margin-left:4px}
+.rci .xs{padding:0 6px;min-height:0;font-size:12px;margin-left:4px}
+.mcard.mcot{border:1.5px solid var(--brand,#2563eb)}
+.mcot .cotl{display:flex;flex-direction:column;gap:3px;margin:6px 0;font-size:14px}
+.mcot .cotl span{display:flex;justify-content:space-between;gap:10px}
+.mcot .cotl i{font-style:normal}
+.mcot .cotl em{font-style:normal;font-weight:600}
+.mcot .cotp{font-size:26px;font-weight:700;letter-spacing:-.02em;margin:2px 0}
 </style>
 
 <script>document.documentElement.dataset.mode = ((/#(taller|cliente)\b/.exec(location.hash) || [])[1]) || (() => { try { return JSON.parse(localStorage.getItem('kk.mode')); } catch { return null; } })() || 'cliente';</script>
@@ -2709,7 +2721,7 @@ $('modelList').addEventListener('click', e => {
    2) la planilla de Google del taller (Apps Script), cuando la app está en un sitio propio y tiene PANEL_URL;
    3) este mismo equipo (localStorage), como respaldo y para probar.
    Lo que no se pudo mandar queda en una cola y se reintenta. */
-const PANEL_URL = '';   // dirección del Apps Script del taller (https://script.google.com/macros/s/…/exec). La carga el taller al publicar.
+const PANEL_URL = 'https://script.google.com/macros/s/AKfycbzxvUFTOwZPvpbJGa602Z7m7a-8sIvadPmyI4TYrx4sIPtJUzOy55KLo2l8abevux31/exec';   // dirección del Apps Script del taller (https://script.google.com/macros/s/…/exec). La carga el taller al publicar.
 const NUBE = { kind: 'local', db: null, url: '', ready: false, err: '', subs: [] };
 const nubeUrl = () => { const u = (LS.get('panelUrl', '') || PANEL_URL || '').trim(); return /^https:\/\/script\.google(usercontent)?\.com\//.test(u) ? u : ''; };
 const nid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
@@ -2721,7 +2733,7 @@ const LOC = {
   put(k, id, o) { const m = LOC.get(k); m[id] = o; const ids = Object.keys(m); if (ids.length > 300) { ids.sort((a, b) => (m[a].ultimo || m[a].creado || '') < (m[b].ultimo || m[b].creado || '') ? -1 : 1).slice(0, ids.length - 300).forEach(i => delete m[i]); } if (!lsTry('nube.' + k, m)) { for (const i of Object.keys(m)) if (m[i] && m[i].foto) m[i] = { ...m[i], foto: m[i].foto ? { ...m[i].foto, dataUrl: null } : null }; lsTry('nube.' + k, m); } }
 };
 function nubeInit() {
-  NUBE.url = nubeUrl(); if (NUBE.url) { NUBE.kind = 'google'; NUBE.ready = true; nubeFlushQ(); nubeAjustes(); return; }
+  NUBE.url = nubeUrl(); if (NUBE.url) { NUBE.kind = 'google'; NUBE.ready = true; nubeFlushQ(); nubeAjustes(); setTimeout(cliCotCheck, 1200); return; }
   if (window.claude && window.claude.use) {
     Promise.race([window.claude.use('db'), new Promise(r => setTimeout(() => r(null), 15000))]).then(db => { if (db && !NUBE.url) { NUBE.db = db; NUBE.kind = 'claude'; NUBE.ready = true; nubeFlushQ(); nubeAjustes(); if (typeof panelLive === 'function') panelLive(); } }).catch(() => {});
   }
@@ -2743,13 +2755,15 @@ async function nubeWrite(op, id, data) {
         data = { ...data, foto: { ...fm, dataUrl: null, enNube: true } };
       }
       if (op === 'pedido' && data.foto2 && data.foto2.dataUrl) { const { dataUrl, ...fm } = data.foto2; await NUBE.db.doc('fotos/' + id + '-c').set({ id: id + '-c', dataUrl: await fotoChica(dataUrl, 1000), creado: data.creado }); data = { ...data, foto2: { ...fm, dataUrl: null, enNube: true } }; }
+      if (op === 'cotizacion' || op === 'turno') { const ref = NUBE.db.doc('pedidos/' + id), s = await ref.get(); if (!s.exists) return true; const p = s.data(); if (op === 'cotizacion') { p.cotizacion = data; if (!['confirmado', 'listo'].includes(p.estado)) p.estado = 'cotizado'; } else if (p.tk && data.tk === p.tk) { p.turno = data.turno; if (data.lugar) p.lugar = data.lugar; p.estado = 'confirmado'; } await ref.set(JSON.parse(JSON.stringify(p))); return true; }
       await NUBE.db.doc((op === 'pedido' ? 'pedidos/' : op === 'ajustes' ? 'ajustes/' : 'sesiones/') + id).set(JSON.parse(JSON.stringify(data)));
       return true;
     }
     if (NUBE.kind === 'google' && NUBE.url) {
       if (op === 'pedido' && data.foto2 && data.foto2.dataUrl) data = { ...data, foto2: { ...data.foto2, dataUrl: await fotoChica(data.foto2.dataUrl, 1000) } };
-      const body = JSON.stringify({ op, id, data: op === 'pedido' && data.foto && data.foto.dataUrl ? { ...data, foto: { ...data.foto, dataUrl: await fotoChica(data.foto.dataUrl) } } : data, key: op === 'ajustes' ? LS.get('panelKey', '') : undefined });
+      const body = JSON.stringify({ op, id, data: op === 'pedido' && data.foto && data.foto.dataUrl ? { ...data, foto: { ...data.foto, dataUrl: await fotoChica(data.foto.dataUrl) } } : data, key: op === 'ajustes' || op === 'cotizacion' ? LS.get('panelKey', '') : undefined });
       const r = await fetch(NUBE.url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body });
+      if (r.ok && (op === 'cotizacion' || op === 'turno')) { try { const j = await r.clone().json(); if (j && j.error) { NUBE.err = j.error; return j.error !== 'clave' && j.error !== 'no está' ? false : true; } } catch {} }
       return r.ok;
     }
   } catch (e) { NUBE.err = (e && (e.code || e.message)) || 'error'; return false; }
@@ -2839,6 +2853,35 @@ addEventListener('pointerdown', e => { if (typeof MODE !== 'undefined' && MODE =
 addEventListener('pagehide', () => { if (!TR.ses) return; trEv('salió', TR.ses.paso); TR.dirty = true; trFlush(); if (NUBE.kind === 'google' && navigator.sendBeacon) try { navigator.sendBeacon(NUBE.url, JSON.stringify({ op: 'sesion', id: TR.ses.id, data: TR.ses })); } catch {} });
 addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') trFlush(); });
 addEventListener('online', nubeFlushQ);
+
+// ---------- v1.4 · la cotización del panel le llega al cliente en la app, y el turno que elige vuelve al panel ----------
+function nubeCot(r) {
+  if (!r || !r.cotizacion || !nubeHay()) return;
+  const c = r.cotizacion; nubeQ('cotizacion', r.id, { precio: c.precio, items: c.items || null, nota: c.nota || '', fecha: c.fecha }); nubeFlushQ();
+}
+function nubeTurno(r) {
+  if (!r || !r.tk || !r.turno || !nubeHay()) return;
+  nubeQ('turno', r.id, { tk: r.tk, turno: r.turno, lugar: r.lugar && r.lugar.modo === 'local' ? r.lugar : null }); nubeFlushQ();
+}
+async function nubeEstado(r) {
+  try {
+    if (NUBE.kind === 'google' && NUBE.url && r.tk) { const x = await fetch(`${NUBE.url}?op=estado&id=${encodeURIComponent(r.id)}&tk=${encodeURIComponent(r.tk)}`); if (x.ok) return await x.json(); }
+    if (NUBE.kind === 'claude' && NUBE.db) { const s = await NUBE.db.doc('pedidos/' + r.id).get(); if (s.exists) { const p = s.data(); return { estado: p.estado, cotizacion: p.cotizacion || null }; } }
+  } catch {}
+  return null;
+}
+let cotBusy = false;
+async function cliCotCheck() {
+  if (cotBusy || MODE !== 'cliente' || !NUBE.ready) return; cotBusy = true;
+  try {
+    const h = LS.get('cliHist', []), q = h.filter(r => r.version >= 4 && r.tk && !r.cotizacion && !['confirmado', 'listo'].includes(r.estado)).slice(0, 5);
+    let ch = 0;
+    for (const r of q) { const j = await nubeEstado(r); if (j && j.cotizacion && +j.cotizacion.precio > 0) { const o = LS.get('cliHist', []), x = o.find(y => y.id === r.id); if (x && !x.cotizacion) { x.cotizacion = j.cotizacion; if (!x.estado || x.estado === 'nuevo') x.estado = 'cotizado'; LS.set('cliHist', o); ch++; } } }
+    if (ch && typeof C !== 'undefined' && C.view === 'home') { renderHome(); if (typeof toast === 'function') toast(ch > 1 ? 'Te llegaron las cotizaciones' : 'Te llegó la cotización de tu pedido'); }
+  } finally { cotBusy = false; }
+}
+setInterval(() => { if (!document.hidden) cliCotCheck(); }, 45000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) cliCotCheck(); });
 
 /* ---------- v1.0 · marcas y modelos: sugerencias al escribir ---------- */
 // Modelos que más se ven en Argentina (autos, utilitarios y camionetas). El taller elige la llave; esto solo ayuda a escribir.
@@ -3159,7 +3202,9 @@ function renderHome() {
   const n = [];
   if (nx) n.push(`<div class="mcard"><span class="cli-k">Tu próximo turno</span><b>${esc(SVC_TXT(nx.servicio))} · ${esc(carOf(nx))}</b><small>${esc(dayTxt(nx.turno.fecha))}, ${esc(nx.turno.franja)} h${nx.lugar && nx.lugar.sucursal ? ' · ' + esc(nx.lugar.sucursal) : ''}</small></div>`);
   const pend = h.find(pendTurno);
-  if (!nx && pend) n.push(`<div class="mcard"><span class="cli-k">Tu pedido</span><b>${esc(SVC_TXT(pend.servicio))} · ${esc(carOf(pend))}</b><small>Cuando te llegue la cotización por WhatsApp, elegí el día y el horario acá.</small><div class="row"><button class="pri" data-tq="${esc(pend.id)}">Elegir turno</button></div></div>`);
+  if (!nx && pend) { const pc = pend.cotizacion, pit = pc && Array.isArray(pc.items) && pc.items.length > 1 ? pc.items : null;
+    n.push(pc && pc.precio ? `<div class="mcard mcot"><span class="cli-k">Te llegó la cotización</span><b>${esc(SVC_TXT(pend.servicio))} · ${esc(carOf(pend))}</b>${pit ? `<div class="cotl">${pit.map(x => `<span><i>${esc(x.t)}</i><em>${x.precio ? esc(money(x.precio)) : 'sin cargo'}</em></span>`).join('')}</div>` : ''}<span class="cotp">${esc(money(pc.precio))}</span>${pc.nota ? `<small>${esc(pc.nota)}</small>` : ''}<small>Si te sirve, elegí el día y el horario.</small><div class="row"><button class="pri" data-tq="${esc(pend.id)}">Elegir turno</button></div></div>`
+    : `<div class="mcard"><span class="cli-k">Tu pedido</span><b>${esc(SVC_TXT(pend.servicio))} · ${esc(carOf(pend))}</b><small>${pend.tk && NUBE.ready ? 'Cuando lo coticemos, el precio aparece acá y también te llega por WhatsApp.' : 'Cuando te llegue la cotización por WhatsApp, elegí el día y el horario acá.'}</small><div class="row"><button class="pri" data-tq="${esc(pend.id)}">Elegir turno</button></div></div>`); }
   if (old >= 0) n.push(`<div class="mcard"><b>Ya pasó casi un año desde que cambiaste la pila de tu ${esc([g[old].marca, g[old].modelo].filter(Boolean).join(' '))}</b><small>Cambiarla a tiempo evita quedarte con el control sin andar.</small><div class="row"><button class="pri" data-mg="${old}" data-svc="pila">Pedir cambio de pila</button></div></div>`);
   $('cNotice').innerHTML = n.join(''); $('cNotice').hidden = !n.length;
   const st = $('cStat'), np = h.filter(r => !r.turno).length;
@@ -3336,7 +3381,7 @@ function buildReg() {
   if (withKey) { const f = C.fotoUrl ? { dataUrl: C.fotoUrl, w: S.W, h: S.H } : photoData(); foto = { nombre: S.name, tipo: 'image/jpeg', anchoPx: f.w, altoPx: f.h, dataUrl: f.dataUrl, de: 'llave' }; }
   else if (C.svc !== 'copia' && C.cfotoUrl) foto = { nombre: C.svc + '.jpg', tipo: 'image/jpeg', dataUrl: C.cfotoUrl, de: C.svc === 'carcasa' ? 'carcasa' : 'consulta' };
   const r = {
-    tipo: 'kioskeys-registro', version: 4, id: newId(), creado: new Date().toISOString(), herramienta: 'KiosKeys v1.3',
+    tipo: 'kioskeys-registro', version: 4, id: newId(), tk: Math.random().toString(36).slice(2, 10) + Math.random().toString(36).slice(2, 10), creado: new Date().toISOString(), herramienta: 'KiosKeys v1.4',
     servicio: C.svc, vehiculo: { marca: cliBrand(), modelo: C.modelo.trim(), anio: C.anio.trim() },
     llave: { perfilId: null, nombre: 'La elige el taller', otraLlave: C.svc === 'reposicion' ? C.otra : null },
     pila: C.svc === 'pila' || C.pila, pilaBonificada: pilaBon() && C.pila,
@@ -3715,7 +3760,7 @@ function confText(T) {
 }
 function tSave(T) {
   const h = LS.get('cliHist', []), r = h.find(x => x.id === T.id), s = CFG.sucursales[T.suc];
-  if (r) { r.turno = { fecha: T.dia, franja: T.franja }; r.estado = 'confirmado'; if (r.lugar && r.lugar.modo !== 'domicilio' && s) r.lugar = { modo: 'local', sucursal: s.nombre, direccion: s.direccion }; LS.set('cliHist', h); T.r = r; }
+  if (r) { r.turno = { fecha: T.dia, franja: T.franja }; r.estado = 'confirmado'; if (r.lugar && r.lugar.modo !== 'domicilio' && s) r.lugar = { modo: 'local', sucursal: s.nombre, direccion: s.direccion }; LS.set('cliHist', h); T.r = r; try { nubeTurno(r); } catch {} }
   T.done = true;
 }
 function renderTurno() {
@@ -3898,7 +3943,8 @@ function panelStop() { for (const u of PANEL.unsub) try { u(); } catch {} PANEL.
 async function panelImport() {
   let n = 0;
   for (const p of PANEL.ped.values()) {
-    if (REG.list.some(r => r.id === p.id)) continue;
+    const ya = REG.list.find(r => r.id === p.id);
+    if (ya) { if (p.estado === 'confirmado' && ya.estado !== 'confirmado' && ya.estado !== 'listo' && p.turno) { ya.estado = 'confirmado'; ya.turno = p.turno; if (p.lugar) ya.lugar = p.lugar; ya.confirmado = p.confirmado || new Date().toISOString(); n++; } continue; }
     let o = p; if (p.foto && p.foto.enNube && NUBE.db) { try { const s = await NUBE.db.doc('fotos/' + p.id).get(); if (s.exists) o = { ...p, foto: { ...p.foto, dataUrl: s.data().dataUrl } }; } catch {} }
     else if (p.foto && p.foto.enDrive && NUBE.kind === 'google') { try { const r = await fetch(`${NUBE.url}?op=foto&id=${encodeURIComponent(p.id)}&key=${encodeURIComponent(LS.get('panelKey', ''))}`); const j = await r.json(); if (j.dataUrl) o = { ...p, foto: { ...p.foto, dataUrl: j.dataUrl } }; } catch {} }
     if (p.foto2 && p.foto2.enNube && NUBE.db) { try { const s = await NUBE.db.doc('fotos/' + p.id + '-c').get(); if (s.exists) o = { ...o, foto2: { ...p.foto2, dataUrl: s.data().dataUrl } }; } catch {} }
@@ -4046,6 +4092,7 @@ $('regFile').addEventListener('change', e => { regImportFiles([...e.target.files
 $('regLocal').addEventListener('click', () => { let n = 0; for (const r of LS.get('cliSent', [])) if (r.version >= 2 || (r.foto && r.foto.dataUrl)) { regImport(r); n++; } $('regMsg').textContent = n ? `${n} registro${n > 1 ? 's' : ''} de este equipo.` : 'No hay pedidos en este equipo.'; renderRegs(); });
 $('regFilter').addEventListener('click', e => { const b = e.target.closest('[data-f]'); if (!b) return; REG.filter = b.dataset.f; for (const x of $('regFilter').children) x.classList.toggle('on', x === b); renderRegs(); });
 const carOf = r => [r.vehiculo.marca, r.vehiculo.modelo, r.vehiculo.anio].filter(Boolean).join(' ') || 'Auto sin datos';
+const appLink = () => (CFG.appUrl || (location.protocol === 'https:' && /github\.io$/.test(location.hostname) ? location.origin + location.pathname : '')).replace(/[?#].*$/, '');
 const SVC_N = k => ({ copia: 'la copia de llave', reposicion: 'la llave nueva', carcasa: 'el arreglo de tu llave', pila: 'el cambio de pila', consulta: 'tu consulta' })[k] || 'tu pedido';
 // Número de WhatsApp del cliente para wa.me (Argentina: agrega 549 a un número de 10 cifras).
 function waCli(t) {
@@ -4058,7 +4105,7 @@ function waCli(t) {
 const cotText = r => `Hola${r.cliente.nombre ? ' ' + r.cliente.nombre.split(' ')[0] : ''}, te pasamos la cotización de ${SVC_N(r.servicio)} para tu ${carOf(r)}: ${cotItems(r)}${money(r.cotizacion.precio)}${r.pila && r.servicio !== 'pila' && !cotItems(r) ? (r.pilaBonificada ? ', con el cambio de pila de regalo' : '') : ''}.` +
   (r.cotizacion.nota ? ` ${r.cotizacion.nota}.` : '') +
   (r.version < 4 && r.turno && r.turno.fecha ? ` Te esperamos el ${dayTxt(r.turno.fecha)} a las ${r.turno.franja} h${r.lugar && r.lugar.modo === 'domicilio' ? ' (te pedimos la dirección)' : r.lugar && r.lugar.sucursal ? ' en ' + r.lugar.sucursal : ''}. Si te sirve, respondé SÍ y queda confirmado.`
-    : CFG.appUrl ? ` Si te sirve, elegí día y horario acá: ${CFG.appUrl.replace(/#.*$/, '')}#cot-${r.id}-${Math.round(r.cotizacion.precio)}`
+    : appLink() ? ` Si te sirve, elegí día y horario acá: ${appLink()}#cot-${r.id}-${Math.round(r.cotizacion.precio)}`
     : ` Si te sirve, respondé SÍ y te pasamos los días y horarios libres.`);
 // v1.3 · carrito del cliente: precio por cosa (de la lista de precios) y total
 const SVC_SHORT = { copia: 'Copia de llave', reposicion: 'Llave nueva', carcasa: 'Arreglo de la llave', pila: 'Cambio de pila', consulta: 'Consulta' };
@@ -4067,8 +4114,18 @@ const cotItems = r => { const c = r.cotizacion, it = c && c.items; if (!it || it
 const mainKey = r => r.servicio === 'reposicion' ? (r.llave && r.llave.otraLlave === 'no' ? 'reposicionTodas' : 'reposicion') : r.servicio === 'carcasa' ? 'carcasaFija' : r.servicio === 'pila' ? 'pila' : r.servicio === 'copia' ? 'copia' : null;
 const itemPrice = (r, x, i) => { const c = r.cotizacion && r.cotizacion.items && r.cotizacion.items[i]; if (c && c.precio != null) return c.precio; const P = CFG.precios; return x.regalo ? 0 : x.principal ? (+P[mainKey(r)] || 0) : +P[x.k] || 0; };
 const cartOf = r => (r.items || []).length > 1 ? r.items : null;
+// v1.4 · el taller puede sumar al carrito lo que le quiere ofrecer (carcasa nueva, otra llave, botones)
+const OFR_SVCS = { copia: ['carcasaNueva', 'llaveExtra', 'botones'], reposicion: ['llaveExtra', 'carcasaNueva'], carcasa: ['llaveExtra', 'botones'], pila: ['carcasaNueva', 'botones'], consulta: ['carcasaNueva', 'llaveExtra', 'botones'] };
+const ofrList = r => (OFR_SVCS[r.servicio || 'copia'] || []).filter(k => !(r.items || []).some(x => x.k === k));
+const ofrHTML = r => { if (['listo', 'confirmado'].includes(r.estado) || !(r.version >= 3)) return ''; const l = ofrList(r); if (!l.length) return '';
+  return `<div class="rofr"><span class="small">Ofrecerle también${r.foto2 ? ' (mirá la foto de la carcasa)' : ''}:</span>${l.map(k => `<button class="chip" data-ra="ofr" data-k="${k}" data-id="${esc(r.id)}">+ ${esc(EXTRAS[k].t)} <small>${money(+CFG.precios[k] || 0)}</small></button>`).join('')}</div>`; };
+function ofrAdd(r, k) {
+  if (!EXTRAS[k]) return; if (!Array.isArray(r.items) || !r.items.length) r.items = [{ k: mainKey(r) || r.servicio, t: SVC_SHORT[r.servicio] || 'Pedido', principal: true }];
+  if (r.items.some(x => x.k === k)) return; r.items.push({ k, t: EXTRAS[k].t, ofrecido: true });
+  if (r.cotizacion && r.cotizacion.items) r.cotizacion.items = null;
+}
 const cartHTML = r => { const it = cartOf(r); if (!it) return ''; const edit = !['listo', 'confirmado'].includes(r.estado);
-  return `<div class="rcart"><span class="small">Carrito del cliente${r.foto2 ? ' · mandó foto de la carcasa' : ''}</span>${it.map((x, i) => `<div class="rci"><span>${esc(itT(r, x))}${x.regalo ? ' (de regalo)' : x.desde ? ` <small>(le mostramos desde ${money(x.desde)})</small>` : ''}</span>${edit ? `<input type="number" min="0" step="500" data-iq="${esc(r.id)}" data-ii="${i}" value="${itemPrice(r, x, i)}" aria-label="Precio de ${esc(x.t)}">` : `<b>${money(itemPrice(r, x, i))}</b>`}</div>`).join('')}${r.lugar && r.lugar.modo === 'domicilio' ? `<div class="rci"><span>Recargo a domicilio</span><b>${money(CFG.precios.domicilio)}</b></div>` : ''}</div>`; };
+  return `<div class="rcart"><span class="small">Carrito del cliente${r.foto2 ? ' · mandó foto de la carcasa' : ''}</span>${it.map((x, i) => `<div class="rci"><span>${esc(itT(r, x))}${x.regalo ? ' (de regalo)' : x.ofrecido ? ' <small>(se lo ofrecés vos)</small>' : x.desde ? ` <small>(le mostramos desde ${money(x.desde)})</small>` : ''}${x.ofrecido && edit ? ` <button class="ghost xs" data-ra="qofr" data-k="${esc(x.k)}" data-id="${esc(r.id)}" aria-label="Sacar ${esc(x.t)}">✕</button>` : ''}</span>${edit ? `<input type="number" min="0" step="500" data-iq="${esc(r.id)}" data-ii="${i}" value="${itemPrice(r, x, i)}" aria-label="Precio de ${esc(x.t)}">` : `<b>${money(itemPrice(r, x, i))}</b>`}</div>`).join('')}${r.lugar && r.lugar.modo === 'domicilio' ? `<div class="rci"><span>Recargo a domicilio</span><b>${money(CFG.precios.domicilio)}</b></div>` : ''}</div>`; };
 function cartTotal(id) { const r = REG.list.find(x => x.id === id); if (!r) return 0; let t = 0; for (const i of document.querySelectorAll(`[data-iq="${CSS.escape(id)}"]`)) t += Math.round(+i.value || 0); return t + (r.lugar && r.lugar.modo === 'domicilio' ? (+CFG.precios.domicilio || 0) : 0); }
 function renderRegs() {
   $('regLocal').hidden = !LS.get('cliSent', []).length;
@@ -4089,9 +4146,9 @@ function renderRegs() {
       (r.cliente.direccion && r.cliente.direccion.texto ? `<span>${esc(r.cliente.direccion.texto)} · <a href="${esc(gmapsUrl({ dir: r.cliente.direccion.texto, dirLat: r.cliente.direccion.lat ?? null, dirLng: r.cliente.direccion.lng ?? null }))}" target="_blank" rel="noopener">ver en el mapa</a></span>` : '') +
       (r.lugar && r.lugar.modo === 'domicilio' ? '<span>Pide que vayan a su casa</span>' : r.version >= 4 && r.lugar && r.lugar.sucursal ? `<span>Sucursal: ${esc(r.lugar.sucursal)}</span>` : '') +
       (r.deteccion && r.deteccion.inclinacion != null ? `<span>Celular inclinado ${esc(r.deteccion.inclinacion)}° al sacar la foto</span>` : '') +
-      (r.comentario ? `<span>"${esc(r.comentario)}"</span>` : '') + cartHTML(r) +
+      (r.comentario ? `<span>"${esc(r.comentario)}"</span>` : '') + cartHTML(r) + ofrHTML(r) +
       (r.verificacion ? `<span class="code">${esc(r.verificacion.codigo)}</span><span>${esc(r.verificacion.perfilNombre)}</span>` : r.lecturaPreliminar ? `<span>Lectura automática en el celular: ${esc(r.lecturaPreliminar)}</span>` : '') +
-      (v3 && !['listo', 'confirmado'].includes(r.estado) ? `<div class="cot"><label class="small" for="cot_${esc(r.id)}">Cotización $</label><input id="cot_${esc(r.id)}" data-cot="${esc(r.id)}" type="number" min="0" step="500" value="${sug || ''}"><button class="pri" data-ra="cot" data-id="${esc(r.id)}">${wa ? 'Mandar por WhatsApp' : 'Copiar cotización'}</button></div>${r.estado === 'cotizado' ? `<div class="cot"><label class="small" for="td_${esc(r.id)}">Turno</label><input id="td_${esc(r.id)}" type="date" value="${esc((r.turno && r.turno.fecha) || '')}"><select id="tf_${esc(r.id)}" aria-label="Horario"><option value="">Horario</option>${CFG.franjas.map(f => `<option${r.turno && r.turno.franja === f ? ' selected' : ''}>${esc(f)}</option>`).join('')}</select><button data-ra="conf" data-id="${esc(r.id)}">Confirmó</button></div>` : ''}` : '') +
+      (v3 && !['listo', 'confirmado'].includes(r.estado) ? `<div class="cot"><label class="small" for="cot_${esc(r.id)}">Cotización $</label><input id="cot_${esc(r.id)}" data-cot="${esc(r.id)}" type="number" min="0" step="500" value="${sug || ''}"><button class="pri" data-ra="cot" data-id="${esc(r.id)}">${wa ? 'Mandar cotización' : 'Guardar y copiar'}</button></div>${r.estado === 'cotizado' && r.cotizacion ? `<span class="small">Cotizado en ${esc(money(r.cotizacion.precio))}${NUBE.ready ? ' · el cliente lo ve en su app' : ''}</span>` : ''}${r.estado === 'cotizado' ? `<div class="cot"><label class="small" for="td_${esc(r.id)}">Turno</label><input id="td_${esc(r.id)}" type="date" value="${esc((r.turno && r.turno.fecha) || '')}"><select id="tf_${esc(r.id)}" aria-label="Horario"><option value="">Horario</option>${CFG.franjas.map(f => `<option${r.turno && r.turno.franja === f ? ' selected' : ''}>${esc(f)}</option>`).join('')}</select><button data-ra="conf" data-id="${esc(r.id)}">Confirmó</button></div>` : ''}` : '') +
       `<div class="row">${url && key && svc === 'copia' ? `<button${v3 ? '' : ' class="pri"'} data-ra="open" data-id="${esc(r.id)}">${r.estado === 'verificado' ? 'Ver' : 'Abrir y leer'}</button>` : ''}` +
       (done(r) ? '' : `<button data-ra="listo" data-id="${esc(r.id)}">Marcar listo</button>`) +
       `<button data-ra="reply" data-id="${esc(r.id)}">Copiar respuesta</button><button data-ra="exp" data-id="${esc(r.id)}">Exportar</button><button class="ghost" data-ra="del" data-id="${esc(r.id)}">Borrar</button></div>` +
@@ -4106,12 +4163,14 @@ $('regList').addEventListener('click', e => {
   else if (b.dataset.ra === 'zoom') b.classList.toggle('big');
   else if (b.dataset.ra === 'cot') {
     const v = Math.round(+$('cot_' + r.id).value || 0); if (!v) { $('regMsg').textContent = 'Escribí el precio de la cotización.'; return; }
-    r.cotizacion = { precio: v, fecha: new Date().toISOString() }; if (cartOf(r)) r.cotizacion.items = cartOf(r).map((x, i) => { const inp = document.querySelector(`[data-iq="${CSS.escape(r.id)}"][data-ii="${i}"]`); return { t: itT(r, x), precio: Math.round(+(inp ? inp.value : itemPrice(r, x, i)) || 0) }; }); r.estado = 'cotizado'; regSave(); const t = cotText(r), wa = waCli(r.cliente.whatsapp);
-    if (wa) { const a = document.createElement('a'); a.href = `https://wa.me/${wa}?text=${encodeURIComponent(t)}`; a.target = '_blank'; a.rel = 'noopener'; document.body.appendChild(a); a.click(); a.remove(); $('regMsg').textContent = 'Se abrió WhatsApp con la cotización para ' + wa + '. Revisala y mandala.'; }
-    else copyText(t).then(ok => { $('regMsg').textContent = ok ? 'Cotización copiada (el número del cliente no se entiende): pegala en su WhatsApp.' : 'No se pudo copiar.'; });
+    r.cotizacion = { precio: v, fecha: new Date().toISOString() }; if (cartOf(r)) r.cotizacion.items = cartOf(r).map((x, i) => { const inp = document.querySelector(`[data-iq="${CSS.escape(r.id)}"][data-ii="${i}"]`); return { t: itT(r, x), precio: Math.round(+(inp ? inp.value : itemPrice(r, x, i)) || 0) }; }); r.estado = 'cotizado'; regSave(); try { nubeCot(r); } catch {} const t = cotText(r), wa = waCli(r.cliente.whatsapp), enApp = NUBE.ready ? ' También le aparece en su app.' : '';
+    if (wa) { const a = document.createElement('a'); a.href = `https://wa.me/${wa}?text=${encodeURIComponent(t)}`; a.target = '_blank'; a.rel = 'noopener'; document.body.appendChild(a); a.click(); a.remove(); $('regMsg').textContent = 'Se abrió WhatsApp con la cotización para ' + wa + '. Revisala y mandala.' + enApp; }
+    else copyText(t).then(ok => { $('regMsg').textContent = (ok ? 'Cotización copiada (el número del cliente no se entiende): pegala en su WhatsApp.' : 'No se pudo copiar.') + enApp; });
     renderRegs();
   }
   else if (b.dataset.ra === 'conf') { const fd = $('td_' + r.id), ff = $('tf_' + r.id); if (fd && fd.value) r.turno = { fecha: fd.value, franja: (ff && ff.value) || (r.turno && r.turno.franja) || '' }; r.estado = 'confirmado'; r.confirmado = new Date().toISOString(); regSave(); renderRegs(); }
+  else if (b.dataset.ra === 'ofr') { ofrAdd(r, b.dataset.k); regSave(); renderRegs(); const t = $('cot_' + r.id); if (t) t.value = cartTotal(r.id) || t.value; }
+  else if (b.dataset.ra === 'qofr') { r.items = (r.items || []).filter(x => !(x.ofrecido && x.k === b.dataset.k)); if (r.cotizacion) r.cotizacion.items = null; regSave(); renderRegs(); const t = $('cot_' + r.id); if (t && cartOf(r)) t.value = cartTotal(r.id); }
   else if (b.dataset.ra === 'listo') { r.estado = 'listo'; regSave(); renderRegs(); }
   else if (b.dataset.ra === 'reply') { const t = regReply(r); if (!t) { $('regMsg').textContent = 'Primero abrí la foto y marcá el código verificado.'; return; } copyText(t).then(ok => { $('regMsg').textContent = ok ? 'Respuesta copiada: pegala en el WhatsApp del cliente.' : 'No se pudo copiar.'; }); }
   else if (b.dataset.ra === 'exp') deliver(regFileName(r), JSON.stringify(regExport(r)), regText(r)).then(h => { $('regMsg').textContent = h === 'error' ? 'No se pudo exportar.' : 'Registro exportado.'; });
