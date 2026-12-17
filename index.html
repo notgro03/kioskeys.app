@@ -1,6 +1,6 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
-<title>KiosKeys v1.4 · Cerrajería digital</title>
-<meta name="claude:search" content="App de cerrajería digital para pedir copias de llaves de auto, cambio de carcasa o pila y cotizaciones desde el celular. El cliente saca una foto guiada de la llave sobre una tarjeta y el taller la analiza, cotiza y confirma el turno. Diseño claro y minimalista, parecido a una app de turnos.">
+<title>KiosKeys v1.5 · Cerrajería digital</title>
+<meta name="claude:search" content="App de cerrajería digital para pedir copias de llaves de auto, cambio de carcasa o pila y cotizaciones desde el celular. El cliente apoya la llave en la mesa, saca una foto guiada con el nivel del celular y el taller la analiza, cotiza y confirma el turno. Diseño claro y minimalista, parecido a una app de turnos.">
 <meta name="claude:search" content="Herramienta para leer el código de una llave de auto de canal (inserto) a partir de una foto. Se carga la foto, el inserto se encuadra y endereza solo, y la tabla muestra el nivel de cada posición con su confianza. Permite calibrar un perfil con una llave de código conocido y marca las posiciones donde dos métodos de lectura no coinciden. Interfaz oscura, también conocida como decodificador de llaves o lector de cortes. También mide el ancho real de la hoja con una tarjeta de referencia (bancaria o DNI, 85,60 × 53,98 mm) apoyada debajo de la llave. Muestra las combinaciones más probables cuando una posición queda en duda, qué posiciones usa cada cerradura (puerta, encendido, guantera) y tiene tema de colores Kioskeys u oro. Tiene un modo cliente para el celular (elegir el auto y la llave, sacar la foto guiada y mandar un archivo de registro) y un modo taller con bandeja de registros para leer, corregir y marcar verificado cada código, además de un catálogo con el dibujo de la grilla de cada inserto.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -977,6 +977,88 @@ html[data-theme="claro"] #cli .pbtn{background:linear-gradient(180deg,#4d79ff,#2
 .mcot .cotl i{font-style:normal}
 .mcot .cotl em{font-style:normal;font-weight:600}
 .mcot .cotp{font-size:26px;font-weight:700;letter-spacing:-.02em;margin:2px 0}
+
+/* ===== v1.5 · encabezado del taller ordenado, años para tocar y llave digital en 3D ===== */
+header.top.t15{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:10px 18px}
+.t15 .logo small{font-weight:600}
+.t15 .modesw{justify-content:center;gap:4px;padding:3px;border-radius:999px;border:1px solid var(--line2);background:rgba(13,19,33,.024);justify-self:center}
+.t15 .modesw button{border-radius:999px;border-color:transparent;background:transparent;box-shadow:none;padding:7px 14px;font-weight:600;color:var(--muted)}
+.t15 .modesw button:hover:not(:disabled){color:var(--fg);background:var(--raise)}
+.t15 .modesw button.pri{background:var(--brand);color:var(--brand-ink)}
+.t15r{display:flex;gap:8px;align-items:center;justify-self:end}
+.t15dd{position:relative}
+.t15dd>summary{list-style:none;cursor:pointer;display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:999px;border:1px solid var(--line2);background:var(--surface);color:var(--muted);font-size:12.5px;font-weight:600;user-select:none}
+.t15dd>summary::-webkit-details-marker{display:none}
+.t15dd>summary::after{content:"";width:6px;height:6px;border-right:1.6px solid currentColor;border-bottom:1.6px solid currentColor;transform:rotate(45deg) translateY(-2px);opacity:.7}
+.t15dd[open]>summary{color:var(--fg);border-color:rgba(var(--acc-rgb),.4)}
+.t15dd>.themesw,.t15dd>.samples{position:absolute;right:0;top:calc(100% + 8px);z-index:30;background:var(--surface);border-radius:14px;box-shadow:0 12px 32px -12px rgba(13,19,33,.35);padding:6px}
+.t15dd>.samples{flex-direction:column;align-items:stretch;min-width:190px}
+.t15dd>.samples>span{padding:4px 8px 6px}
+.t15dd>.samples button{text-align:left;justify-content:flex-start}
+.t15lec{grid-column:1/-1;display:flex;align-items:center;gap:10px 16px;flex-wrap:wrap;padding-top:10px;border-top:1px solid var(--line)}
+.t15lbl{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--faint);white-space:nowrap}
+.t15lec .steps{justify-content:flex-start}
+@media (max-width:860px){
+  header.top.t15{grid-template-columns:1fr auto}
+  .t15 .modesw{grid-column:1/-1;order:3;justify-self:stretch;justify-content:flex-start;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;border-radius:14px}
+  .t15 .modesw::-webkit-scrollbar{display:none}
+  .t15 .modesw>*{flex:none}
+  .t15lec{order:4}
+  .t15lbl{display:none}
+}
+/* años para tocar */
+.ychips{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:6px;margin-top:6px;outline:none}
+.ychips button{padding:9px 0;border-radius:12px;font:600 14px var(--f-num);letter-spacing:-.01em}
+.ychips button.on{background:var(--brand)!important;border-color:var(--brand)!important;color:var(--brand-ink)!important}
+.ychips button.ymore,.ychips button.yno{font:600 12.5px var(--f-ui);grid-column:span 2}
+.ylbl{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-top:12px;font-weight:600}
+.ylbl small{font-weight:500;color:var(--faint)}
+.cfield.yother{margin-top:6px}
+.cfield.yother input{max-width:160px}
+/* llave digital */
+#vKey{gap:14px}
+.k3top{display:flex;align-items:center;gap:10px}
+.k3top .cbk{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;padding:0}
+.k3top .cbk svg{width:18px;height:18px}
+.k3stage{position:relative;height:min(62vh,420px);border-radius:28px;overflow:hidden;background:radial-gradient(120% 80% at 50% 0%,#18306e 0%,#0a1330 45%,#040713 100%);box-shadow:inset 0 0 0 1px rgba(90,209,255,.18),0 24px 50px -28px rgba(10,19,48,.9)}
+.k3stage::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(90,209,255,.05) 0 1px,transparent 1px 4px);pointer-events:none;z-index:2}
+#kCanvas{position:absolute;inset:0;z-index:1}
+#kCanvas canvas{display:block;width:100%!important;height:100%!important;cursor:grab}
+#kCanvas canvas:active{cursor:grabbing}
+.k3hud{position:absolute;inset:0;z-index:3;pointer-events:none;color:#cfeaff;font:600 11px var(--f-num);letter-spacing:.08em}
+.k3hud>span{position:absolute}
+.k3brand{top:16px;left:18px;opacity:.8}
+.k3sync{top:12px;right:14px;display:flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;background:rgba(90,209,255,.12);border:1px solid rgba(90,209,255,.35);letter-spacing:.02em;font-family:var(--f-ui)}
+.k3sync i,.k3n i{width:7px;height:7px;border-radius:50%;background:#36e39a;box-shadow:0 0 0 3px rgba(54,227,154,.2),0 0 10px #36e39a;flex:none}
+.k3sync[data-st="mid"] i,.k3n[data-st="mid"] i{background:#ffc24d;box-shadow:0 0 0 3px rgba(255,194,77,.2)}
+.k3car{bottom:16px;left:18px;font:600 15px var(--f-ui);letter-spacing:-.01em;color:#fff}
+.k3hint{bottom:18px;right:18px;opacity:.6;letter-spacing:.02em;font-family:var(--f-ui)}
+.k3load{position:absolute;inset:0;display:grid;place-items:center;color:#9fd8ff;font:500 13px var(--f-ui)}
+.k3flat{position:absolute;inset:0;display:grid;place-items:center;perspective:700px}
+.k3flat svg{height:72%;filter:drop-shadow(0 0 18px rgba(90,209,255,.45));animation:k3spin 6s ease-in-out infinite alternate}
+@keyframes k3spin{from{transform:rotateY(-35deg) rotateX(8deg)}to{transform:rotateY(35deg) rotateX(-4deg)}}
+@media (prefers-reduced-motion:reduce){.k3flat svg{animation:none}}
+.k3card{display:flex;flex-direction:column;gap:8px;padding:18px;border-radius:22px;background:var(--surface);border:1px solid var(--line)}
+.k3h{display:flex;align-items:center;gap:8px;justify-content:space-between}
+.k3h b{font:700 19px var(--f-brand);letter-spacing:-.02em}
+.k3badge{font-size:11px;font-weight:700;padding:4px 9px;border-radius:999px;background:rgba(255,176,32,.14);color:#9a5a00}
+.k3dl{display:grid;grid-template-columns:auto 1fr;gap:8px 14px;margin:6px 0 2px}
+.k3dl dt{color:var(--faint);font-size:12.5px}
+.k3dl dd{margin:0;font-weight:600;font-size:13.5px}
+.k3n{display:flex;align-items:center;gap:8px}
+.k3list{display:flex;flex-direction:column;gap:8px}
+.k3item,.k3home{display:flex;align-items:center;gap:12px;text-align:left;padding:10px 14px 10px 10px;border-radius:18px;width:100%}
+.k3mini,.k3hart{position:relative;flex:none;width:54px;height:66px;border-radius:14px;overflow:hidden;background:radial-gradient(120% 90% at 50% 0%,#18306e,#050916)}
+.k3mini .k3flat svg,.k3hart .k3flat svg{height:84%;animation-duration:4s}
+.k3it,.k3ht{display:flex;flex-direction:column;gap:3px;flex:1;min-width:0}
+.k3it small,.k3ht small{color:var(--muted);font-size:12px}
+.k3home{padding:14px;border-radius:24px;background:linear-gradient(135deg,#0b1532,#14306f)!important;border:0!important;color:#fff!important;box-shadow:0 18px 36px -22px rgba(11,21,50,.9)!important}
+.k3home .pkick{color:#8fd3ff;font-size:12px;font-weight:600}
+.k3home b{font-size:16px}
+.k3home .k3ht small{color:rgba(225,236,255,.78)}
+.k3home .psar{color:#8fd3ff}
+.k3home .k3hart{width:62px;height:76px;background:radial-gradient(120% 90% at 50% 0%,#2a56c6,#081130);box-shadow:inset 0 0 0 1px rgba(90,209,255,.3)}
+#cFly{margin-top:2px}
 </style>
 
 <script>document.documentElement.dataset.mode = ((/#(taller|cliente)\b/.exec(location.hash) || [])[1]) || (() => { try { return JSON.parse(localStorage.getItem('kk.mode')); } catch { return null; } })() || 'cliente';</script>
@@ -988,17 +1070,19 @@ html[data-theme="claro"] #cli .pbtn{background:linear-gradient(180deg,#4d79ff,#2
   </div>
   <div class="cli-wrap">
     <section class="cview" id="vHome">
-      <div class="hero phero"><span class="cli-k" id="cHi">Cerrajería digital</span><h1 class="cli-h">¿Qué le pasó a tu llave?</h1><p class="cli-p">Contanos en pocos toques, te mandamos la cotización por WhatsApp y después elegís el turno.</p>
+      <div class="hero phero"><span class="cli-k" id="cHi">Cerrajería digital</span><h1 class="cli-h">¿Qué le pasó a tu llave?</h1><p class="cli-p">Contanos en pocos toques, te pasamos la cotización acá en la app y después elegís el turno.</p>
         <label class="psearch"><span class="psi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></svg></span><input id="cFind" type="search" autocomplete="off" placeholder="Buscá tu auto, ej. Onix 2019" aria-label="Buscá tu auto"><span class="pfil" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 7h9M18 7h1M5 17h3M12 17h7"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></span></label>
         <div class="pfres" id="cFindRes" hidden></div>
         <div class="pcar" id="cCarPick" hidden></div></div>
       <button class="pstat" id="cStat" hidden></button>
       <div id="cNotice" class="mlist" hidden></div>
       <div class="slist" id="cTiles"></div>
-      <button class="promo" id="cPromo" hidden></button>
       <div class="hlinks"><button id="cMine" class="hl"><span class="hi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l2-5h12l2 5v6H4z"/><path d="M4 11h16M7 17v2M17 17v2"/><circle cx="8" cy="14" r="1"/><circle cx="16" cy="14" r="1"/></svg></span><span><b>Mis llaves</b><small id="cMineS">Tus autos y pedidos</small></span></button><button id="cPlaces" class="hl"><span class="hi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0113 0c0 5-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg></span><span><b>Sucursales</b><small id="cPlacesS">Horarios y cómo llegar</small></span></button></div>
       <h2 class="psec" id="cSucT" hidden>Sucursal más cerca</h2>
+      <button class="promo" id="cPromo" hidden></button>
       <div id="cSucHome" class="pplaces"></div>
+      <h2 class="psec" id="cFlyT">Lo que hacemos</h2>
+      <div id="cFly"></div>
       <p class="cnote" id="cEj" hidden>Los precios que ves son de ejemplo hasta que el taller cargue los suyos.</p>
     </section>
 
@@ -1012,7 +1096,7 @@ html[data-theme="claro"] #cli .pbtn{background:linear-gradient(180deg,#4d79ff,#2
         <dl class="csum" id="cDoneSum"></dl>
         <div class="cbig"><button id="cAgain" class="pri">Enviar el pedido</button><a id="cWaLink" class="btn" target="_blank" rel="noopener" hidden>Abrir WhatsApp de la sucursal</a></div>
         <div class="cbig"><button id="cCopy">Copiar el pedido</button><button id="cDl">Guardar el archivo</button></div>
-        <button id="cNew" class="ghost">Volver al inicio</button>
+        <button id="cKeyGo" class="pri" hidden>Ver mi llave digital</button><button id="cNew" class="ghost">Volver al inicio</button>
         <p class="cnote" id="cDoneMsg" aria-live="polite"></p></div>
     </section>
 
@@ -1021,8 +1105,16 @@ html[data-theme="claro"] #cli .pbtn{background:linear-gradient(180deg,#4d79ff,#2
       <div id="tBody" class="fbody"></div>
     </section>
 
+    <section class="cview" id="vKey">
+      <div class="k3top"><button class="cbk" id="kBack" aria-label="Volver"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><span class="cli-k">Tu llave digital</span></div>
+      <div class="k3stage"><div id="kCanvas"></div><div class="k3hud" id="kHud"></div></div>
+      <div id="kInfo"></div>
+    </section>
+
     <section class="cview" id="vMine">
       <div><span class="cli-k">Mis llaves</span><h1 class="cli-h">Tus autos</h1><p class="cli-p">Guardamos acá los autos y pedidos que hiciste desde este celular, para pedir de nuevo en un toque.</p></div>
+      <h2 class="cli-h2">Tus llaves digitales</h2>
+      <div id="cKeys" class="k3list"></div>
       <div id="cMineList" class="mlist"></div>
       <h2 class="cli-h2">Pedidos anteriores</h2>
       <div id="cHist" class="mlist"></div>
@@ -1038,7 +1130,7 @@ html[data-theme="claro"] #cli .pbtn{background:linear-gradient(180deg,#4d79ff,#2
     <video id="camV" playsinline muted autoplay></video>
     <svg id="camG" class="camg" aria-hidden="true"></svg>
     <div class="camtop"><button id="camX" class="cbk" aria-label="Volver"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
-      <div class="camtxt"><b id="camTip" aria-live="polite">Poné la llave en el recuadro, con la punta hacia arriba</b><small>Celular acostado, paralelo a la mesa · llevá la bolita al centro</small></div>
+      <div class="camtxt"><b id="camTip" aria-live="polite">Apoyá la llave en la mesa y ponela en el recuadro, punta arriba</b><small>Celular acostado, paralelo a la mesa · llevá la bolita al centro y la foto sale sola</small></div>
       <div class="camlvl" id="camLvl"><i class="cx"></i><i id="camBub"></i><span id="camDeg"></span></div></div>
     <div class="camchips"><span id="camC1" data-st="bad">Sin llave</span><span id="camC2" data-st="off">Nivel</span></div>
     <div class="cambot">
@@ -1052,7 +1144,7 @@ html[data-theme="claro"] #cli .pbtn{background:linear-gradient(180deg,#4d79ff,#2
     <svg id="encG" class="camg" aria-hidden="true"></svg>
     <div class="camtop"><button id="encX" class="cbk" aria-label="Volver"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
       <div class="camtxt"><b id="encTip" aria-live="polite">Sacá la foto con la cámara del celular, como en el dibujo</b><small id="encSub"></small></div></div>
-    <ol class="enchelp" id="encHelp"><li><b>1</b>Llave sobre una tarjeta, punta arriba</li><li><b>2</b>Tocá <em>Sacar la foto</em></li><li><b>3</b>La encajamos en el recuadro</li></ol>
+    <ol class="enchelp" id="encHelp"><li><b>1</b>Llave sobre la mesa, punta arriba</li><li><b>2</b>Tocá <em>Sacar la foto</em></li><li><b>3</b>La encajamos en el recuadro</li></ol>
     <div class="camchips"><span id="encC1" data-st="off">Llave</span><span id="encC2" data-st="off">Paralelo</span></div>
     <div class="cambot">
       <label class="cside" for="encGal" aria-label="Elegir de la galería"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="14" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="M4 17l5-4.5 4 3.5 3-2.5 4 3.5"/></svg></label><input id="encGal" type="file" accept="image/*">
@@ -1087,7 +1179,7 @@ html[data-theme="claro"] #cli .pbtn{background:linear-gradient(180deg,#4d79ff,#2
 
 <div class="ovl wide" id="panel" hidden role="dialog" aria-label="Panel del administrador"><div class="ovl-b">
   <div class="ovl-h"><span>Panel del administrador</span><span class="pnst" id="pnSt"></span><button class="ghost sm" id="pnLogout">Salir</button><button class="ghost" data-close>Cerrar</button></div>
-  <div class="ptop"><div class="chips" id="pnTabs"><button data-pt="resumen">Resumen</button><button data-pt="ped">Pedidos<i></i></button><button data-pt="cli">Clientes</button><button data-pt="sin">Sin terminar<i></i></button><button data-pt="fotos">Fotos</button><button data-pt="precios">Precios y códigos</button><button data-pt="act">Actividad</button><button data-pt="con">Conexión</button></div>
+  <div class="ptop"><div class="chips" id="pnTabs"><button data-pt="resumen">Resumen</button><button data-pt="ped">Pedidos<i></i></button><button data-pt="sin">Sin terminar<i></i></button><button data-pt="cli">Clientes</button><button data-pt="fotos">Fotos</button><button data-pt="act">Actividad</button><button data-pt="precios">Precios y códigos</button><button data-pt="con">Conexión</button></div>
   <div class="chips" id="pnPer"><button data-per="1">Hoy</button><button data-per="7">7 días</button><button data-per="30">30 días</button><button data-per="0">Todo</button></div></div>
   <div id="pnBody"></div>
 </div></div>
@@ -1111,10 +1203,11 @@ html[data-theme="claro"] #cli .pbtn{background:linear-gradient(180deg,#4d79ff,#2
   <div class="kgrid wide" id="modelList"></div>
 </div></div>
 
-<header class="top">
-  <div class="logo"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="1" y="1" width="30" height="30" rx="9" fill="#060c20" stroke="var(--line2)" stroke-width="1"/><path d="M7.5 7h4.2v7.2L17.4 7h5.1l-7 9 7 9h-5.1l-5.7-7.2V25H7.5z" fill="var(--logo1)"/><path d="M15.6 16l6.9-9h3.2l-6.8 9 6.8 9h-3.2z" fill="var(--logo2)"/></svg><div><span class="wm">KIOS<b>KEYS</b></span> <small>Analizador v0.5</small><span class="net">Red Global Transkey</span></div></div>
-  <div class="themesw" role="group" aria-label="Tema de colores"><button data-theme="claro">Claro</button><button data-theme="kioskeys">Kioskeys</button><button data-theme="oro">Oro</button></div>
-  <div class="modesw"><button id="btnRegs" class="pri" title="Pedidos y fotos que mandan los clientes desde el celular">Pedidos<span class="cnt" id="regN" hidden></span></button><button id="btnModels" title="Dibujo de la grilla de cada inserto">Modelos de llave</button><button id="btnPanel" class="pri" title="Pedidos, clientes, casos sin terminar y actividad">Panel</button><button id="btnCfg" title="Precios, sucursales y turnos que ve el cliente">Configuración</button><button id="btnCli" class="ghost" title="Lo que ve el cliente en el celular">Vista cliente</button></div>
+<header class="top t15">
+  <div class="logo"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="1" y="1" width="30" height="30" rx="9" fill="#060c20" stroke="var(--line2)" stroke-width="1"/><path d="M7.5 7h4.2v7.2L17.4 7h5.1l-7 9 7 9h-5.1l-5.7-7.2V25H7.5z" fill="var(--logo1)"/><path d="M15.6 16l6.9-9h3.2l-6.8 9 6.8 9h-3.2z" fill="var(--logo2)"/></svg><div><span class="wm">KIOS<b>KEYS</b></span> <small>Taller</small><span class="net">Red Global Transkey</span></div></div>
+  <nav class="modesw" aria-label="Secciones del taller"><button id="btnPanel" class="pri" title="Pedidos, clientes, casos sin terminar y actividad">Panel</button><button id="btnRegs" title="Pedidos y fotos que mandan los clientes desde el celular">Pedidos<span class="cnt" id="regN" hidden></span></button><button id="btnModels" title="Dibujo de la grilla de cada inserto">Modelos de llave</button><button id="btnCfg" title="Precios, sucursales y turnos que ve el cliente">Configuración</button></nav>
+  <div class="t15r"><button id="btnCli" class="ghost" title="Lo que ve el cliente en el celular">Ver como cliente</button><details class="t15dd t15theme"><summary>Tema</summary><div class="themesw" role="group" aria-label="Tema de colores"><button data-theme="claro">Claro</button><button data-theme="kioskeys">Kioskeys</button><button data-theme="oro">Oro</button></div></details></div>
+  <div class="t15lec"><span class="t15lbl">Lector de llaves</span>
   <nav class="steps" id="steps" aria-label="Progreso"></nav>
   <div class="actions">
     <label class="btn pri only-touch" for="cam">Sacar foto</label>
@@ -1122,13 +1215,13 @@ html[data-theme="claro"] #cli .pbtn{background:linear-gradient(180deg,#4d79ff,#2
     <label class="btn pri no-touch" for="file">Cargar foto</label>
     <label class="btn only-touch" for="file">Galería</label>
     <input id="file" type="file" accept="image/*">
-    <div class="samples" role="group" aria-label="Fotos de muestra"><span>Muestras</span>
+    <details class="t15dd t15samp"><summary>Fotos de muestra</summary><div class="samples" role="group" aria-label="Fotos de muestra"><span>Para probar el lector</span>
     <button id="btnReal" title="Foto real de un inserto HU100 (Ónix) para pruebas">HU100 Ónix</button>
     <button id="btnHU100g" title="Foto real de una llave HU100 sobre madera">HU100 foto</button>
     <button id="btnHU66r" title="Foto real de una llave HU66 sobre papel">HU66 foto</button>
     <button id="btnHU66" title="Captura de la app Xhorse con un inserto HU66">HU66 Xhorse</button>
-    <button id="btnSample" title="Inserto dibujado por la herramienta con valores conocidos">Sintético</button></div>
-  </div>
+    <button id="btnSample" title="Inserto dibujado por la herramienta con valores conocidos">Sintético</button></div></details>
+  </div></div>
 </header>
 <div class="tabs" role="tablist">
   <button data-go="orig" class="on">Foto</button><button data-go="rect">Llave derecha</button><button data-go="side">Código</button>
@@ -2613,6 +2706,7 @@ $('altList').addEventListener('click', e => {
 });
 function setTheme(t) { document.documentElement.dataset.theme = t; LS.set('theme', t); LS.set('theme9', t); for (const b of document.querySelectorAll('.themesw button')) b.classList.toggle('on', b.dataset.theme === t); reqO(); reqR(); }
 for (const b of document.querySelectorAll('.themesw button')) b.addEventListener('click', () => setTheme(b.dataset.theme));
+document.addEventListener('click', e => { for (const d of document.querySelectorAll('details.t15dd[open]')) if (!d.contains(e.target) || (e.target.closest && e.target.closest('.themesw button,.samples button'))) d.open = false; });
 setTheme((t => ['claro', 'kioskeys', 'oro'].includes(t) ? t : 'claro')(LS.get('theme9', 'claro')));
 $('btnCardOff').addEventListener('click', () => { S.card = null; S.cardRes = null; S.lmm = num($('lmm').value); S.scale = null; pipeline(true); });
 $('btnCardSave').addEventListener('click', () => {
@@ -3075,7 +3169,7 @@ function cartItems() {
   return it;
 }
 // estado del pedido en curso (se guarda sin la foto)
-const blankC = () => ({ view: 'home', svc: '', step: 0, marca: '', marcaOtra: '', modelo: '', anio: '', otra: '', pila: false, modo: 'local', suc: 0, dia: '', franja: '', nombre: '', wa: '', nota: '', dir: '', dirLat: null, dirLng: null, dirOk: false, tilt: null, foto: false, fotoUrl: null, cfotoUrl: null, hfotoUrl: null, ex: [], sent: null, tq: null });
+const blankC = () => ({ k3: 'demo', k3from: 'mine', ymore: false, view: 'home', svc: '', step: 0, marca: '', marcaOtra: '', modelo: '', anio: '', otra: '', pila: false, modo: 'local', suc: 0, dia: '', franja: '', nombre: '', wa: '', nota: '', dir: '', dirLat: null, dirLng: null, dirOk: false, tilt: null, foto: false, fotoUrl: null, cfotoUrl: null, hfotoUrl: null, ex: [], sent: null, tq: null });
 const C = Object.assign(blankC(), LS.get('cliDraft', {}), { foto: false, fotoUrl: null, cfotoUrl: null, hfotoUrl: null, sent: null, tq: null });
 if (!Array.isArray(C.ex)) C.ex = [];
 if (C.view === 'turno') C.view = 'home';
@@ -3127,6 +3221,13 @@ const opt = (attr, val, on, title, sub) => `<button class="opt${on ? ' on' : ''}
 const PHOTO_TXT = { copia: ['Sacale una foto a tu llave', 'Así la medimos y te pasamos el precio justo.'],
   carcasa: ['Sacale una foto a tu llave', 'Que se vea dónde está rota. Así vemos qué repuesto lleva.'],
   consulta: ['Si podés, sacale una foto', 'A la llave o a lo que te pasa. Si no, seguí igual.'] };
+function yearsHTML() {
+  const y0 = new Date().getFullYear() + 1, top = Array.from({ length: y0 - 2005 + 1 }, (_, i) => String(y0 - i)), more = Array.from({ length: 2004 - 1980 + 1 }, (_, i) => String(2004 - i));
+  const sel = String(C.anio || ''), showMore = C.ymore || (sel && more.includes(sel)), yb = y => `<button type="button" data-y="${y}" class="${sel === y ? 'on' : ''}" aria-pressed="${sel === y}">${y}</button>`;
+  return `<div class="ylbl" id="cYearL">Año <small>${sel ? 'Elegiste ' + esc(sel) : 'Tocá el año de tu auto'}</small></div>` +
+    `<div class="ychips" id="cYears" role="group" aria-labelledby="cYearL" tabindex="-1">${top.map(yb).join('')}${showMore ? more.map(yb).join('') : '<button type="button" class="ymore" data-ymore="1">Más años</button>'}<button type="button" class="yno${C.anio === '' && C.ynose ? ' on' : ''}" data-y="">No lo sé</button></div>` +
+    `<label class="cfield yother">¿No está? Escribilo<input id="cYear" data-k="anio" type="text" inputmode="numeric" autocomplete="off" enterkeyhint="next" placeholder="Por ejemplo, 1978" maxlength="4"></label>`;
+}
 function stepHTML(st) {
   switch (st) {
     case 'auto': {
@@ -3136,13 +3237,12 @@ function stepHTML(st) {
         `<div class="chips" id="cBrands">${BRANDS.map(b => `<button data-b="${esc(b)}" class="${C.marca === b ? 'on' : ''}" aria-pressed="${C.marca === b}">${esc(b)}</button>`).join('')}</div>` +
         `<label class="cfield" id="cBrandOtherBox"${C.marca === 'Otra' ? '' : ' hidden'}>¿Qué marca?<input id="cBrandOther" data-k="marcaOtra" type="text" autocomplete="off" placeholder="Escribí la marca"></label><div class="sug" id="cSugB" hidden></div>` +
         `<label class="cfield">Modelo<input id="cModel" data-k="modelo" type="text" autocomplete="off" enterkeyhint="next" placeholder="${C.marca && MODELOS[cliBrand()] ? 'Escribí las primeras letras, por ejemplo ' + MODELOS[cliBrand()][0].slice(0, 2) : 'Por ejemplo, Onix o Bora'}"></label><div class="sug" id="cSug" hidden role="listbox" aria-label="Modelos"></div>` +
-        `<label class="cfield">Año <small>(si lo sabés)</small><input id="cYear" data-k="anio" type="text" inputmode="numeric" autocomplete="off" enterkeyhint="next" placeholder="Por ejemplo, 2018" maxlength="4"></label>`;
+        yearsHTML();
     }
     case 'foto': {
       const [h, p] = PHOTO_TXT[C.svc] || PHOTO_TXT.consulta, url = C.svc === 'copia' ? null : C.cfotoUrl, guide = C.svc !== 'consulta', live = guide && camGuideOK();
       return `<h1 class="cli-h">${h}</h1><p class="cli-p">${p}</p>` +
-        (guide ? `<div class="pguide">${GUIDE_SVG}</div>${GUIDE_CAP}<ol class="ptips"><li>Sobre una mesa, apoyá la SUBE o una tarjeta y arriba la llave, con la punta hacia arriba.</li><li>Poné el celular acostado encima, paralelo a la mesa, a unos 15 cm. Sin flash.</li><li>Que entre toda la llave${C.svc === 'carcasa' ? ', con la parte rota a la vista' : ''}.</li></ol>` +
-          `<p class="cnote">Mejor la SUBE: tiene la medida justa y no muestra tus datos. Si usás el DNI o una tarjeta del banco, tapá los números.</p>` : '') +
+        (guide ? `<div class="pguide">${GUIDE_SVG}</div>${GUIDE_CAP}<ol class="ptips"><li>Apoyá la llave sola sobre una mesa lisa, con la punta hacia arriba.</li><li>Poné el celular acostado encima, paralelo a la mesa, a unos 15 cm. Sin flash.</li><li>Que entre toda la llave${C.svc === 'carcasa' ? ', con la parte rota a la vista' : ''}. Con la cámara con guía, la foto sale sola cuando todo está en su lugar.</li></ol>` : '') +
         `<div class="cbig">${guide ? `<button class="btn pri" id="cGuide">Abrir la cámara con guía</button><label class="btn" for="cCam">Cámara común del celular</label>` : `<label class="btn pri" for="cCam">Sacar foto</label>`}<label class="btn" for="cGal">Elegir de la galería</label></div><input id="cCam" type="file" accept="image/*" capture="environment"><input id="cGal" type="file" accept="image/*">` +
         (C.svc === 'copia' ? `<div id="cPrevBox"${S.img && C.foto ? '' : ' hidden'}><canvas id="cPrev" width="640" height="480" aria-label="Vista previa de la foto"></canvas><div class="cq" id="cQ" aria-live="polite"></div></div>`
           : url ? `<img class="cimg" src="${url}" alt="Tu foto"><div class="cq ok">Foto lista.</div>` : '') +
@@ -3192,7 +3292,7 @@ function stepHTML(st) {
   return '';
 }
 function tabSync(v) { const t = $('cTab'); if (!t) return; t.hidden = !['home', 'mine', 'places'].includes(v); for (const b of t.querySelectorAll('[data-tab]')) b.classList.toggle('on', b.dataset.tab === v); }
-function show(v) { tabSync(v); C.view = v; if (v !== 'flow' && MAP.el && MAP.el.parentNode) MAP.el.remove(); for (const x of document.querySelectorAll('.cview')) x.classList.toggle('show', x.id === 'v' + v[0].toUpperCase() + v.slice(1)); $('cNav').hidden = v !== 'flow'; $('cli').scrollTop = 0; }
+function show(v) { tabSync(v); if (v !== 'key' && typeof k3Stop === 'function') k3Stop(); C.view = v; if (v !== 'flow' && MAP.el && MAP.el.parentNode) MAP.el.remove(); for (const x of document.querySelectorAll('.cview')) x.classList.toggle('show', x.id === 'v' + v[0].toUpperCase() + v.slice(1)); $('cNav').hidden = v !== 'flow'; $('cli').scrollTop = 0; }
 const ESTADO_TXT = { nuevo: 'Esperando cotización', cotizar: 'Esperando cotización', cotizado: 'Cotizado', confirmado: 'Confirmado', listo: 'Listo' };
 let HOMECAR = null;
 const PCOL = { copia: 'b', reposicion: 'g', carcasa: 'v', pila: 'a', consulta: 'p' };
@@ -3214,9 +3314,9 @@ function renderHome() {
   const me = LS.get('cliMe', {}), nom = (me.nombre || '').trim().split(/\s+/)[0];
   $('cHi').textContent = nom ? `Hola, ${nom}` : 'Cerrajería digital';
   carPickRender();
-  $('cTiles').innerHTML = `<div class="pfeat"><span class="pkick">Lo más pedido</span><b>${SVCS.copia.t}</b><small>Sacale una foto con la guía y te cotizamos por WhatsApp.</small><span class="pfart" aria-hidden="true"><i></i><img src="${PIMG.copia}" alt=""></span><button class="pbtn" data-svc="copia">Empezar</button></div>` +
-    `<h2 class="psec">Otros servicios</h2><div class="ppills">${['reposicion', 'carcasa', 'pila', 'consulta'].map(k => `<button class="ppill c-${PCOL[k]}" data-svc="${k}"><span class="pdot"><img src="${PIMG[k]}" alt=""></span>${SVCS[k].p}</button>`).join('')}</div>` +
-    `<h2 class="psec">Lo que hacemos</h2><div class="pfly" aria-label="Trabajos">${FLYERS.map(f => `<div class="pfl"><span class="pfli"><img src="${PIMG[f.img]}" alt="${esc(f.t)}" loading="lazy"></span><b>${esc(f.t)}</b><small>${esc(f.s)}</small></div>`).join('')}</div>`;
+  $('cTiles').innerHTML = `<div class="pfeat"><span class="pkick">Lo más pedido</span><b>${SVCS.copia.t}</b><small>Apoyala en la mesa, sacale una foto con la guía y te cotizamos.</small><span class="pfart" aria-hidden="true"><i></i><img src="${PIMG.copia}" alt=""></span><button class="pbtn" data-svc="copia">Empezar</button></div>` + k3Home() +
+    `<h2 class="psec">Otros servicios</h2><div class="ppills">${['reposicion', 'carcasa', 'pila', 'consulta'].map(k => `<button class="ppill c-${PCOL[k]}" data-svc="${k}"><span class="pdot"><img src="${PIMG[k]}" alt=""></span>${SVCS[k].p}</button>`).join('')}</div>`;
+  $('cFly').innerHTML = `<div class="pfly" aria-label="Trabajos">${FLYERS.map(f => `<div class="pfl"><span class="pfli"><img src="${PIMG[f.img]}" alt="${esc(f.t)}" loading="lazy"></span><b>${esc(f.t)}</b><small>${esc(f.s)}</small></div>`).join('')}</div>`;
   const o = sucOrder(); $('cSucT').hidden = !o.length; $('cSucT').textContent = o.length > 1 ? 'Sucursal más cerca' : 'Nuestra sucursal';
   $('cSucHome').innerHTML = o.length ? sucCard(o[0].s, o[0].d, true) : '';
   const pr = $('cPromo'); pr.hidden = !CFG.pilaBonificada;
@@ -3232,7 +3332,7 @@ function renderHome() {
   const pend = h.find(pendTurno);
   if (!nx && pend) { const pc = pend.cotizacion, pit = pc && Array.isArray(pc.items) && pc.items.length > 1 ? pc.items : null;
     n.push(pc && pc.precio ? `<div class="mcard mcot"><span class="cli-k">Te llegó la cotización</span><b>${esc(SVC_TXT(pend.servicio))} · ${esc(carOf(pend))}</b>${pit ? `<div class="cotl">${pit.map(x => `<span><i>${esc(x.t)}</i><em>${x.precio ? esc(money(x.precio)) : 'sin cargo'}</em></span>`).join('')}</div>` : ''}<span class="cotp">${esc(money(pc.precio))}</span>${pc.nota ? `<small>${esc(pc.nota)}</small>` : ''}<small>Si te sirve, elegí el día y el horario.</small><div class="row"><button class="pri" data-tq="${esc(pend.id)}">Elegir turno</button></div></div>`
-    : `<div class="mcard"><span class="cli-k">Tu pedido</span><b>${esc(SVC_TXT(pend.servicio))} · ${esc(carOf(pend))}</b><small>${pend.tk && NUBE.ready ? 'Cuando lo coticemos, el precio aparece acá y también te llega por WhatsApp.' : 'Cuando te llegue la cotización por WhatsApp, elegí el día y el horario acá.'}</small><div class="row"><button class="pri" data-tq="${esc(pend.id)}">Elegir turno</button></div></div>`); }
+    : `<div class="mcard"><span class="cli-k">Tu pedido</span><b>${esc(SVC_TXT(pend.servicio))} · ${esc(carOf(pend))}</b><small>${pend.tk && NUBE.ready ? 'Cuando lo coticemos, el precio aparece acá.' : 'Cuando te llegue la cotización por WhatsApp, elegí el día y el horario acá.'}</small><div class="row"><button class="pri" data-tq="${esc(pend.id)}">Elegir turno</button></div></div>`); }
   if (old >= 0) n.push(`<div class="mcard"><b>Ya pasó casi un año desde que cambiaste la pila de tu ${esc([g[old].marca, g[old].modelo].filter(Boolean).join(' '))}</b><small>Cambiarla a tiempo evita quedarte con el control sin andar.</small><div class="row"><button class="pri" data-mg="${old}" data-svc="pila">Pedir cambio de pila</button></div></div>`);
   $('cNotice').innerHTML = n.join(''); $('cNotice').hidden = !n.length;
   const st = $('cStat'), np = h.filter(r => !r.turno).length;
@@ -3246,6 +3346,7 @@ function cliRender() {
   if (C.view === 'mine') { renderMine(); show('mine'); return; }
   if (C.view === 'places') { renderPlaces(); show('places'); return; }
   if (C.view === 'done') { show('done'); return; }
+  if (C.view === 'key') { show('key'); renderKey(); return; }
   if (C.view === 'turno') { renderTurno(); show('turno'); return; }
   if (!SVCS[C.svc]) { C.view = 'home'; return cliRender(); }
   C.step = clamp(C.step, 0, fsteps().length - 1);
@@ -3282,10 +3383,12 @@ $('cBody').addEventListener('click', e => {
   if (t.id === 'cDirGeo') { dirGeo(); return; }
   if (d.dr != null) { const x = DIRRES[+d.dr]; if (x) { C.dir = x.t; setPoint(x.lat, x.lng, false); const i = $('cDir'); if (i) i.value = x.t; $('cDirRes').innerHTML = ''; mapNote('Revisá que el punto quede en tu puerta y tocá Confirmar dirección.'); } return; }
   if (t.id === 'cDirOk') { dirConfirm(); return; }
-  if (d.sm != null) { setCar(d.sm, d.so || null); trEv('auto', cliCar()); cliSave(); cliRender(); const n = $(d.so ? 'cYear' : 'cModel'); if (n) n.focus(); return; }
+  if (d.sm != null) { setCar(d.sm, d.so || null); trEv('auto', cliCar()); cliSave(); cliRender(); const n = $(d.so ? 'cYears' : 'cModel'); if (n) { n.focus(); if (d.so && n.scrollIntoView) try { n.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch {} } return; }
   if (d.sb != null) { setCar(d.sb, null); cliSave(); cliRender(); const n = $('cModel'); if (n) n.focus(); return; }
   let adv = false;
   if (d.b) { C.marca = d.b; } else if (d.g != null) { const v = LS.get('garage', [])[+d.g]; if (v) { const known = BRANDS.includes(v.marca); Object.assign(C, { marca: known ? v.marca : 'Otra', marcaOtra: known ? '' : v.marca, modelo: v.modelo, anio: v.anio || '' }); adv = true; } }
+  else if (d.y != null) { C.anio = d.y; C.ynose = d.y === ''; }
+  else if (d.ymore) { C.ymore = true; }
   else if (d.v) { if (st === 'otra') { C.otra = d.v; adv = true; } }
   else if (d.pila) C.pila = !C.pila;
   else if (d.ex) { const i = C.ex.indexOf(d.ex); if (i >= 0) C.ex.splice(i, 1); else { C.ex.push(d.ex); trEv('extra', d.ex); } }
@@ -3333,6 +3436,7 @@ $('cPlaces').addEventListener('click', () => { C.view = 'places'; cliRender(); }
 $('cGeo2').addEventListener('click', () => geoLocate(renderPlaces));
 function renderMine() {
   const g = LS.get('garage', []), h = LS.get('cliHist', []);
+  $('cKeys').innerHTML = k3List();
   $('cMineList').innerHTML = g.length ? g.map((v, i) => `<div class="mcard"><b>${esc([v.marca, v.modelo, v.anio].filter(Boolean).join(' '))}</b><small>${v.pila ? 'Última pila cambiada: ' + esc(fdate(v.pila)).split(',')[0] + '. Conviene cambiarla una vez por año.' : 'Sin cambio de pila registrado.'}</small><div class="row"><button data-mg="${i}" data-svc="copia" class="pri">Otra llave igual</button><button data-mg="${i}" data-svc="pila">Pila</button><button data-mg="${i}" data-svc="carcasa">Se rompió</button><button data-mg="${i}" data-del="1" class="ghost">Quitar</button></div></div>`).join('')
     : `<p class="cli-p">Todavía no guardaste autos. Se guardan solos cuando hacés un pedido.</p>`;
   $('cHist').innerHTML = h.length ? h.map(r => `<div class="mcard"><b>${esc(SVC_TXT(r.servicio))} · ${esc(carOf(r))}</b><small>${esc(fdate(r.creado))} · ${esc(r.turno && r.turno.fecha ? 'turno ' + dayTxt(r.turno.fecha) + ' ' + r.turno.franja + ' h' : ESTADO_TXT[r.estado] || 'Enviado')}</small>${pendTurno(r) ? `<div class="row"><button class="pri" data-tq="${esc(r.id)}">Me llegó la cotización: elegir turno</button></div>` : ''}</div>`).join('') : `<p class="cnote">Sin pedidos todavía.</p>`;
@@ -3409,7 +3513,7 @@ function buildReg() {
   if (withKey) { const f = C.fotoUrl ? { dataUrl: C.fotoUrl, w: S.W, h: S.H } : photoData(); foto = { nombre: S.name, tipo: 'image/jpeg', anchoPx: f.w, altoPx: f.h, dataUrl: f.dataUrl, de: 'llave' }; }
   else if (C.svc !== 'copia' && C.cfotoUrl) foto = { nombre: C.svc + '.jpg', tipo: 'image/jpeg', dataUrl: C.cfotoUrl, de: C.svc === 'carcasa' ? 'carcasa' : 'consulta' };
   const r = {
-    tipo: 'kioskeys-registro', version: 4, id: newId(), tk: Math.random().toString(36).slice(2, 10) + Math.random().toString(36).slice(2, 10), creado: new Date().toISOString(), herramienta: 'KiosKeys v1.4',
+    tipo: 'kioskeys-registro', version: 4, id: newId(), tk: Math.random().toString(36).slice(2, 10) + Math.random().toString(36).slice(2, 10), creado: new Date().toISOString(), herramienta: 'KiosKeys v1.5',
     servicio: C.svc, vehiculo: { marca: cliBrand(), modelo: C.modelo.trim(), anio: C.anio.trim() },
     llave: { perfilId: null, nombre: 'La elige el taller', otraLlave: C.svc === 'reposicion' ? C.otra : null },
     pila: C.svc === 'pila' || C.pila, pilaBonificada: pilaBon() && C.pila,
@@ -3466,7 +3570,10 @@ async function cliSend() {
   const s = suc(); const wl = $('cWaLink');
   if (waDigits(s) && (!r.lugar || r.lugar.modo === 'local')) { wl.hidden = false; wl.href = `https://wa.me/${waDigits(s)}?text=${encodeURIComponent(regText(r))}`; } else wl.hidden = true;
   $('cDoneSum').innerHTML = `<dt>Pedido</dt><dd>${esc(SVC_TXT(r.servicio))}</dd>` + (r.turno && r.turno.fecha ? `<dt>Turno pedido</dt><dd>${esc(dayTxt(r.turno.fecha))}, ${esc(r.turno.franja)} h</dd>` : '');
-  C.view = 'done'; cliSave(); cliRender(); $('cDoneT').textContent = 'Tu pedido está listo'; $('cDoneP').textContent = 'Mandalo para recibir la cotización.';
+  const nube = nubeOn(); if (nube) $('cWaLink').hidden = true;
+  C.view = 'done'; cliSave(); cliRender(); cliDoneMode(nube);
+  if (nube) { $('cDoneT').textContent = 'Mandando tu pedido…'; $('cDoneP').textContent = 'Un segundo, lo estamos subiendo al taller.'; cliDoneNube(await pedEnNube(r.id)); return; }
+  $('cDoneT').textContent = 'Tu pedido está listo'; $('cDoneP').textContent = 'Mandalo para recibir la cotización.';
   cliDone(await deliver(regFileName(r), JSON.stringify(r), regText(r)));
 }
 function cliDone(how) {
@@ -3480,13 +3587,192 @@ $('cAgain').addEventListener('click', async () => { if (!C.sent) return; cliDone
 $('cDl').addEventListener('click', async () => { if (C.sent) $('cDoneMsg').textContent = (await download(regFileName(C.sent), JSON.stringify(C.sent))) ? 'Archivo guardado.' : 'No se pudo guardar el archivo en este celular.'; });
 $('cCopy').addEventListener('click', async () => { if (C.sent) $('cDoneMsg').textContent = await copyText(regText(C.sent)) ? 'Pedido copiado: pegalo en WhatsApp.' : 'No se pudo copiar.'; });
 $('cNew').addEventListener('click', () => { Object.assign(C, blankC(), { nombre: C.nombre, wa: C.wa }); cliSave(); cliRender(); });
+/* ---------- v1.5 · llave digital en 3D (three.js desde CDN, con respaldo dibujado si no carga) ---------- */
+const K3 = { mod: null, inst: null, fail: false };
+const K3_URL = 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+function k3Load() {
+  if (K3.mod) return Promise.resolve(K3.mod);
+  if (K3.fail) return Promise.reject(new Error('sin 3D'));
+  return Promise.race([import(K3_URL), new Promise((_, no) => setTimeout(() => no(new Error('tiempo')), 12000))])
+    .then(m => (K3.mod = m)).catch(e => { K3.fail = true; throw e; });
+}
+function k3Stop() { const i = K3.inst; K3.inst = null; if (i) try { i.stop(); } catch {} }
+// forma de la llave de respaldo (sin 3D): misma silueta, girando con CSS
+function k3Flat(spec) {
+  const n = spec.cuts.length, pts = spec.cuts.map((c, i) => `${15 + (c - (spec.niveles + 1) / 2) * 2.2},${10 + i * (40 / Math.max(1, n - 1))}`).join(' ');
+  return `<div class="k3flat"><svg viewBox="0 0 30 104" aria-hidden="true"><defs><linearGradient id="k3fb" x1="0" x2="1"><stop offset="0" stop-color="#8f98a4"/><stop offset=".5" stop-color="#f4f7fa"/><stop offset="1" stop-color="#858f9b"/></linearGradient></defs>` +
+    `<path d="M10.5 56V7q0-6 4.5-7 4.5 1 4.5 7v49z" fill="url(#k3fb)" stroke="#5ad1ff" stroke-width=".4"/><polyline points="${pts}" fill="none" stroke="#2fb6ff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>` +
+    `<rect x="7" y="54" width="16" height="7" rx="2" fill="#c9d0d8"/><rect x="0" y="60" width="30" height="44" rx="12" fill="#15181d" stroke="#5ad1ff" stroke-width=".5"/><circle cx="10" cy="74" r="4" fill="#3a3f47"/><circle cx="20" cy="74" r="4" fill="#3a3f47"/><circle cx="15" cy="88" r="4" fill="#3a3f47"/></svg></div>`;
+}
+function k3Mount(el, spec) {
+  k3Stop(); el.innerHTML = '<div class="k3load">Armando tu llave en 3D…</div>';
+  let alive = true; const handle = { stop() { alive = false; } }; K3.inst = handle;
+  k3Load().then(T => { if (alive && K3.inst === handle) K3.inst = k3Scene(T, el, spec); })
+    .catch(() => { if (alive) el.innerHTML = k3Flat(spec); });
+}
+function k3Scene(T, el, spec) {
+  el.innerHTML = '';
+  const W = () => Math.max(200, el.clientWidth), H = () => Math.max(220, el.clientHeight);
+  const r = new T.WebGLRenderer({ antialias: true, alpha: true });
+  r.setPixelRatio(Math.min(2, window.devicePixelRatio || 1)); r.setSize(W(), H());
+  r.outputColorSpace = T.SRGBColorSpace; r.toneMapping = T.ACESFilmicToneMapping; r.toneMappingExposure = 1.05;
+  el.appendChild(r.domElement); r.domElement.setAttribute('aria-label', 'Tu llave en 3D: arrastrá para girarla');
+  const scene = new T.Scene(), cam = new T.PerspectiveCamera(32, W() / H(), 1, 1000);
+  cam.position.set(0, 4, 250); cam.lookAt(0, 4, 0);
+  // reflejos: un "estudio" pintado en un lienzo (sin descargar nada más)
+  const cv = document.createElement('canvas'); cv.width = 512; cv.height = 256; const g = cv.getContext('2d');
+  const gr = g.createLinearGradient(0, 0, 0, 256); gr.addColorStop(0, '#dfe9ff'); gr.addColorStop(0.45, '#5b6b8c'); gr.addColorStop(0.55, '#1a2236'); gr.addColorStop(1, '#070a12');
+  g.fillStyle = gr; g.fillRect(0, 0, 512, 256); g.fillStyle = 'rgba(255,255,255,.95)'; g.fillRect(60, 40, 90, 30); g.fillRect(330, 30, 120, 22); g.fillStyle = 'rgba(90,209,255,.8)'; g.fillRect(220, 70, 60, 10);
+  const et = new T.CanvasTexture(cv); et.mapping = T.EquirectangularReflectionMapping; et.colorSpace = T.SRGBColorSpace;
+  const pm = new T.PMREMGenerator(r), env = pm.fromEquirectangular(et).texture; scene.environment = env; et.dispose();
+  scene.add(new T.HemisphereLight(0xcfe3ff, 0x0b1020, 0.6));
+  const d1 = new T.DirectionalLight(0xffffff, 1.6); d1.position.set(40, 60, 80); scene.add(d1);
+  const d2 = new T.DirectionalLight(0x5ad1ff, 0.9); d2.position.set(-60, -20, 40); scene.add(d2);
+
+  const rig = new T.Group(), key = new T.Group(); rig.rotation.z = -0.38; rig.add(key); scene.add(rig);
+  const steel = new T.MeshStandardMaterial({ color: 0xdfe3e8, metalness: 1, roughness: 0.22 });
+  const steelDk = new T.MeshStandardMaterial({ color: 0x7d8692, metalness: 1, roughness: 0.42 });
+  const plastic = new T.MeshStandardMaterial({ color: spec.color || 0x16191e, metalness: 0.15, roughness: 0.35 });
+  const rubber = new T.MeshStandardMaterial({ color: 0x3a3f47, metalness: 0, roughness: 0.75 });
+  const glow = new T.MeshBasicMaterial({ color: 0x38c6ff, transparent: true, opacity: 0.9, blending: T.AdditiveBlending, depthWrite: false });
+  const lineM = new T.LineBasicMaterial({ color: 0x5ad1ff, transparent: true, opacity: 0.28 });
+  const own = [steel, steelDk, plastic, rubber, glow, lineM];
+  const geos = [];
+  const add = (geo, mat, edges) => { geos.push(geo); const m = new T.Mesh(geo, mat); key.add(m); if (edges) { const eg = new T.EdgesGeometry(geo, 30); geos.push(eg); const l = new T.LineSegments(eg, lineM); m.add(l); } return m; };
+  const rrect = (w, h, rad) => { const s = new T.Shape(), x = -w / 2, y = -h / 2; s.moveTo(x + rad, y); s.lineTo(x + w - rad, y); s.quadraticCurveTo(x + w, y, x + w, y + rad); s.lineTo(x + w, y + h - rad); s.quadraticCurveTo(x + w, y + h, x + w - rad, y + h); s.lineTo(x + rad, y + h); s.quadraticCurveTo(x, y + h, x, y + h - rad); s.lineTo(x, y + rad); s.quadraticCurveTo(x, y, x + rad, y); return s; };
+  // cabeza (control de 3 botones)
+  const hd = 12, head = add(new T.ExtrudeGeometry(rrect(32, 42, 11), { depth: hd, bevelEnabled: true, bevelThickness: 1.6, bevelSize: 1.6, bevelSegments: 4, curveSegments: 18 }), plastic, true);
+  head.position.set(0, -25, -hd / 2);
+  for (const [x, y] of [[-7, -17], [7, -17], [0, -32]]) { const b = add(new T.CylinderGeometry(4.6, 4.8, 2.2, 28), rubber); b.rotation.x = Math.PI / 2; b.position.set(x, y, hd / 2 + 1.4); }
+  const ring = add(new T.CylinderGeometry(5.4, 5.4, 9, 32), steel); ring.position.set(0, -2.5, 0);
+  // hoja (navaja) con la punta redondeada
+  const L = 46, wB = 9.4, tB = 3.2, bs = new T.Shape();
+  bs.moveTo(-wB / 2, 0); bs.lineTo(wB / 2, 0); bs.lineTo(wB / 2, L - 5); bs.quadraticCurveTo(wB / 2, L, 0, L + 1); bs.quadraticCurveTo(-wB / 2, L, -wB / 2, L - 5); bs.lineTo(-wB / 2, 0);
+  const blade = add(new T.ExtrudeGeometry(bs, { depth: tB, bevelEnabled: true, bevelThickness: 0.35, bevelSize: 0.35, bevelSegments: 2 }), steel, true);
+  blade.position.set(0, 1.5, -tB / 2);
+  // canal (corte láser) en las dos caras, siguiendo el código
+  const n = spec.cuts.length, lv = spec.niveles || 4, y0 = 6, y1 = L - 7, amp = 2.6;
+  const xs = c => (c - (lv + 1) / 2) / ((lv - 1) / 2 || 1) * amp;
+  const P = [new T.Vector3(xs(spec.cuts[0]), 1.5 + 1, 0)];
+  spec.cuts.forEach((c, i) => P.push(new T.Vector3(xs(c), 1.5 + y0 + (y1 - y0) * (n > 1 ? i / (n - 1) : 0.5), 0)));
+  P.push(new T.Vector3(xs(spec.cuts[n - 1]) * 0.4, 1.5 + L - 2, 0));
+  const curve = new T.CatmullRomCurve3(P, false, 'centripetal');
+  for (const side of [1, -1]) {
+    const groove = add(new T.TubeGeometry(curve, 160, 1.15, 12, false), steelDk); groove.scale.set(1, 1, 0.32); groove.position.z = side * (tB / 2 + 0.15);
+    const line = add(new T.TubeGeometry(curve, 160, 0.28, 6, false), glow); line.position.z = side * (tB / 2 + 0.55);
+  }
+  // marcas de cada corte (puntitos de luz)
+  const dots = [];
+  spec.cuts.forEach((c, i) => { const s = add(new T.SphereGeometry(0.75, 12, 12), glow); s.position.set(xs(c), 1.5 + y0 + (y1 - y0) * (n > 1 ? i / (n - 1) : 0.5), tB / 2 + 0.7); dots.push(s); });
+  // anillo que "escanea" la hoja
+  const scanG = new T.TorusGeometry(7.4, 0.25, 8, 64); geos.push(scanG); const scan = new T.Mesh(scanG, glow); scan.rotation.x = Math.PI / 2; key.add(scan);
+  // piso con grilla y partículas
+  const grid = new T.GridHelper(220, 22, 0x2a7cff, 0x1a3a7a); grid.position.y = -72; grid.material.transparent = true; grid.material.opacity = 0.35; scene.add(grid); own.push(grid.material); geos.push(grid.geometry);
+  const NP = 160, pg = new T.BufferGeometry(), pa = new Float32Array(NP * 3); for (let i = 0; i < NP; i++) { pa[i * 3] = (Math.random() - 0.5) * 160; pa[i * 3 + 1] = -58 + Math.random() * 120; pa[i * 3 + 2] = (Math.random() - 0.5) * 120; }
+  pg.setAttribute('position', new T.BufferAttribute(pa, 3)); geos.push(pg);
+  const pmat = new T.PointsMaterial({ color: 0x5ad1ff, size: 1.1, transparent: true, opacity: 0.55, blending: T.AdditiveBlending, depthWrite: false }); own.push(pmat);
+  const pts = new T.Points(pg, pmat); scene.add(pts);
+  key.position.y = 4; key.rotation.set(-0.12, 0.5, 0);
+  // girar con el dedo o el mouse; sola cuando no se toca
+  let drag = null, vy = 0.006, rx = -0.12, ry = 0.5, zoom = 250, idle = 0;
+  const cvs = r.domElement; cvs.style.touchAction = 'none';
+  const down = e => { drag = { x: e.clientX, y: e.clientY, ry, rx }; idle = 0; try { cvs.setPointerCapture(e.pointerId); } catch {} };
+  const move = e => { if (!drag) return; ry = drag.ry + (e.clientX - drag.x) * 0.012; rx = Math.max(-0.9, Math.min(0.9, drag.rx + (e.clientY - drag.y) * 0.008)); };
+  const up = () => { drag = null; };
+  const wheel = e => { e.preventDefault(); zoom = Math.max(170, Math.min(340, zoom + e.deltaY * 0.12)); };
+  cvs.addEventListener('pointerdown', down); cvs.addEventListener('pointermove', move); cvs.addEventListener('pointerup', up); cvs.addEventListener('pointercancel', up); cvs.addEventListener('wheel', wheel, { passive: false });
+  const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(() => { r.setSize(W(), H()); cam.aspect = W() / H(); cam.updateProjectionMatrix(); }) : null; if (ro) ro.observe(el);
+  let raf = 0, t0 = performance.now(), alive = true;
+  const loop = now => {
+    if (!alive) return; raf = requestAnimationFrame(loop);
+    const t = (now - t0) / 1000; if (!drag) { idle++; if (idle > 90) ry += vy; }
+    key.rotation.y += (ry - key.rotation.y) * 0.15; key.rotation.x += (rx - key.rotation.x) * 0.15; key.position.y = 4 + Math.sin(t * 1.3) * 1.6;
+    scan.position.y = 1.5 + ((t * 0.35) % 1) * (L + 2); scan.material.opacity = 0.9;
+    dots.forEach((d, i) => d.scale.setScalar(1 + 0.45 * Math.max(0, Math.sin(t * 3 - i * 0.6))));
+    pts.rotation.y = t * 0.03; const a = pg.attributes.position.array; for (let i = 1; i < a.length; i += 3) { a[i] += 0.08; if (a[i] > 62) a[i] = -58; } pg.attributes.position.needsUpdate = true;
+    cam.position.z += (zoom - cam.position.z) * 0.12;
+    r.render(scene, cam);
+  };
+  raf = requestAnimationFrame(loop);
+  return { stop() {
+    alive = false; cancelAnimationFrame(raf); if (ro) ro.disconnect();
+    cvs.removeEventListener('pointerdown', down); cvs.removeEventListener('pointermove', move); cvs.removeEventListener('pointerup', up); cvs.removeEventListener('pointercancel', up); cvs.removeEventListener('wheel', wheel);
+    for (const x of geos) try { x.dispose(); } catch {} for (const m of own) try { m.dispose(); } catch {} try { env.dispose(); pm.dispose(); } catch {}
+    try { r.dispose(); r.forceContextLoss && r.forceContextLoss(); } catch {} if (cvs.parentNode) cvs.remove();
+  } };
+}
+
+/* ---------- v1.5 · llave digital del cliente ---------- */
+const K3DEMO = { demo: true, marca: 'Chevrolet', modelo: 'Onix', anio: '2019', perfil: 'HU100 · 8 cortes', cuts: [2, 4, 1, 3, 3, 2, 4, 1], niveles: 4, estado: 'Lista para copiar', color: 0x16191e };
+function k3Hash(s) { let h = 2166136261; for (const ch of String(s)) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; }
+const k3Key = v => fold((v.marca || '') + (v.modelo || '') + (v.anio || ''));
+function k3Spec(i) {
+  if (i === 'demo' || i == null) return K3DEMO;
+  const v = LS.get('garage', [])[+i]; if (!v) return K3DEMO;
+  const k = k3Key(v), ped = LS.get('cliHist', []).find(r => r && r.vehiculo && k3Key(r.vehiculo) === k) || null;
+  const pr = BRANDS.includes(v.marca) ? profilesForBrand(v.marca)[0] : null;
+  const n = pr ? ((pr.posicionesMm && pr.posicionesMm.length) || pr.cantidadPosiciones || 8) : 8, lv = pr ? ((pr.niveles && pr.niveles.length) || pr.cantidadNiveles || 4) : 4;
+  let x = k3Hash(k) || 7; const cuts = Array.from({ length: n }, () => { x ^= x << 13; x ^= x >>> 17; x ^= x << 5; x >>>= 0; return 1 + (x % lv); });
+  return { demo: false, idx: +i, marca: v.marca, modelo: v.modelo, anio: v.anio, perfil: pr ? `${family(pr)} · ${n} cortes` : 'La confirma el taller', cuts, niveles: lv, ped, estado: ped ? (ped.turno && ped.turno.fecha ? 'Turno ' + dayTxt(ped.turno.fecha) : ESTADO_TXT[ped.estado] || 'Pedido enviado') : 'Guardada en Mis llaves', color: 0x16191e };
+}
+function k3Nube(sp) {
+  if (sp.demo) return ['ok', 'Copia guardada en la nube'];
+  const p = sp.ped; if (!p) return ['mid', 'Se guarda en la nube con tu próximo pedido'];
+  if (LS.get(QK, []).some(x => x.op === 'pedido' && x.id === p.id)) return ['mid', 'Se sube a la nube apenas haya señal'];
+  return NUBE.kind !== 'local' || p.tk ? ['ok', 'Copia guardada en la nube · ' + String(fdate(p.creado)).split(',')[0]] : ['mid', 'Guardada en este celular'];
+}
+// dibujo chico para las listas (misma silueta que la 3D)
+const k3Mini = sp => `<span class="k3mini" aria-hidden="true">${k3Flat(sp)}</span>`;
+function renderKey() {
+  const sp = k3Spec(C.k3), [st, nube] = k3Nube(sp), car = [sp.marca, sp.modelo].filter(Boolean).join(' ') || 'Tu auto';
+  $('kHud').innerHTML = `<span class="k3brand">KIOSKEYS · LLAVE DIGITAL</span><span class="k3sync" data-st="${st}"><i></i>${st === 'ok' ? 'En la nube' : 'Pendiente'}</span><span class="k3car">${esc(car)}${sp.anio ? ' · ' + esc(sp.anio) : ''}</span><span class="k3hint">Arrastrá para girarla</span>`;
+  $('kInfo').innerHTML = `<div class="k3card"><div class="k3h"><b>${esc(car)}</b>${sp.demo ? '<span class="k3badge">De prueba</span>' : ''}</div>${sp.anio ? `<small>Año ${esc(sp.anio)}</small>` : ''}` +
+    `<dl class="k3dl"><dt>Llave</dt><dd>${esc(sp.perfil)}</dd><dt>Copia digital</dt><dd class="k3n" data-st="${st}"><i></i>${esc(nube)}</dd><dt>Código</dt><dd>Protegido: lo ve solo el taller</dd><dt>Estado</dt><dd>${esc(sp.estado)}</dd></dl>` +
+    `<p class="cnote">${sp.demo ? 'Es una llave de ejemplo para que veas cómo queda la tuya. ' : ''}El dibujo es ilustrativo: los cortes reales los guarda el taller para hacerte otra igual cuando la necesites.</p>` +
+    `<div class="row"><button class="pri" data-k3svc="copia">Pedir otra igual</button><button data-k3svc="pila">Cambiar la pila</button></div></div>`;
+  k3Mount($('kCanvas'), sp);
+}
+function k3Open(i) { C.k3 = i == null ? 'demo' : i; C.view = 'key'; cliSave(); cliRender(); }
+function k3List() {
+  const g = LS.get('garage', []), items = g.map((v, i) => [i, k3Spec(i)]).concat([['demo', K3DEMO]]);
+  return items.map(([i, sp]) => { const [st, nube] = k3Nube(sp); return `<button class="k3item" data-k3="${i}">${k3Mini(sp)}<span class="k3it"><b>${esc([sp.marca, sp.modelo].filter(Boolean).join(' '))}${sp.anio ? ' ' + esc(sp.anio) : ''}</b><small class="k3n" data-st="${st}"><i></i>${sp.demo ? 'Llave de prueba · ' : ''}${esc(nube)}</small></span><span class="psar">${ICO.chev}</span></button>`; }).join('');
+}
+function k3Home() {
+  const g = LS.get('garage', []), sp = g.length ? k3Spec(0) : K3DEMO;
+  return `<button class="k3home" data-k3="${g.length ? 0 : 'demo'}"><span class="k3hart">${k3Flat(sp)}</span><span class="k3ht"><span class="pkick">Tu llave digital</span><b>${g.length ? esc([sp.marca, sp.modelo].filter(Boolean).join(' ')) : 'Mirá cómo queda la tuya'}</b><small>Tu llave en 3D, con tu auto y la copia guardada en la nube.</small></span><span class="psar">${ICO.chev}</span></button>`;
+}
+$('kBack').addEventListener('click', () => { k3Stop(); C.view = C.k3from || 'mine'; cliSave(); cliRender(); });
+$('kInfo').addEventListener('click', e => {
+  const b = e.target.closest('[data-k3svc]'); if (!b) return; const sp = k3Spec(C.k3); k3Stop();
+  if (!sp.demo) { const known = BRANDS.includes(sp.marca); Object.assign(C, { marca: known ? sp.marca : 'Otra', marcaOtra: known ? '' : sp.marca, modelo: sp.modelo, anio: sp.anio || '' }); startSvc(b.dataset.k3svc, true); }
+  else startFromHome(b.dataset.k3svc);
+});
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-k3]'); if (!b || !b.closest('#cli')) return; C.k3from = C.view === 'home' ? 'home' : 'mine'; k3Open(b.dataset.k3); });
+
+/* ---------- v1.5 · el pedido llega solo al taller (sin WhatsApp) ---------- */
+const nubeOn = () => NUBE.ready && NUBE.kind !== 'local';
+async function pedEnNube(id, ms = 15000) {
+  const t0 = Date.now(), inQ = () => LS.get(QK, []).some(x => x.op === 'pedido' && x.id === id);
+  while (Date.now() - t0 < ms) { if (!inQ()) return true; await nubeFlushQ(); if (!inQ()) return true; await new Promise(r => setTimeout(r, 1000)); }
+  return !inQ();
+}
+function cliDoneNube(ok) {
+  $('cDoneT').textContent = ok ? '¡Listo, tu pedido llegó al taller!' : 'Tu pedido quedó guardado';
+  $('cDoneP').textContent = ok ? 'Ya lo tenemos. Cuando lo coticemos, el precio aparece en esta app y elegís el día y el horario.' : 'Se manda solo apenas haya señal. No hace falta que hagas nada más: cuando lo coticemos, el precio aparece en esta app.';
+  $('cDoneMsg').textContent = '';
+}
+function cliDoneMode(nube) {
+  $('cAgain').hidden = nube; $('cWaLink').hidden = $('cWaLink').hidden || nube; $('cCopy').parentNode.hidden = nube; $('cKeyGo').hidden = false;
+}
+$('cKeyGo').addEventListener('click', () => { const g = LS.get('garage', []), k = C.sent && C.sent.vehiculo ? k3Key(C.sent.vehiculo) : '', i = g.findIndex(v => k3Key(v) === k); C.k3from = 'home'; k3Open(i >= 0 ? i : 'demo'); });
+
 
 /* ---------- v0.9 · dibujo guía: llave real, vista de arriba y de costado ---------- */
 // Llave navaja dibujada en unidades: ancho 30, largo 100, punta arriba (y=0).
 const KEY_PART = `<path class="k9-blade" d="M9 53V7q0-6 6-7 6 1 6 7v46z"/><path class="k9-groove" d="M15 6c-3 5 3 8 0 13s3 8 0 13 3 8 0 13 2 5 0 8"/><path class="k9-shine" d="M11 50V9"/>` +
   `<rect class="k9-ring" x="6.5" y="52" width="17" height="7.5" rx="2"/><rect class="k9-head" x="0" y="58" width="30" height="42" rx="12"/>` +
   `<path class="k9-seam" d="M3 72h24"/><circle class="k9-btn" cx="15" cy="84" r="5.2"/><circle class="k9-hole" cx="15" cy="95" r="2.2"/>`;
-const GUIDE_SVG = `<svg class="g9" viewBox="0 0 340 214" role="img" aria-label="Arriba: la llave con la punta hacia arriba, apoyada sobre una tarjeta. De costado: el celular baja hasta quedar paralelo a la mesa, en 0 grados.">
+const GUIDE_SVG = `<svg class="g9" viewBox="0 0 340 214" role="img" aria-label="Arriba: la llave con la punta hacia arriba, apoyada sobre la mesa. De costado: el celular baja hasta quedar paralelo a la mesa, en 0 grados.">
 <defs>
 <linearGradient id="k9Bl" x1="0" x2="1"><stop offset="0" stop-color="#8f98a4"/><stop offset=".25" stop-color="#f1f4f7"/><stop offset=".55" stop-color="#bcc4ce"/><stop offset=".8" stop-color="#f6f8fa"/><stop offset="1" stop-color="#848e9a"/></linearGradient>
 <linearGradient id="k9Hd" x1="0" x2="1"><stop offset="0" stop-color="#16181c"/><stop offset=".4" stop-color="#3d424b"/><stop offset="1" stop-color="#111316"/></linearGradient>
@@ -3499,8 +3785,6 @@ const GUIDE_SVG = `<svg class="g9" viewBox="0 0 340 214" role="img" aria-label="
 <rect class="g9-bg" x="0" y="0" width="340" height="214" rx="18"/>
 <g class="g9-top">
   <rect class="g9-wood" x="10" y="10" width="152" height="194" rx="12"/>
-  <g filter="url(#k9Sh)"><rect x="20" y="96" width="132" height="83" rx="7" fill="url(#k9Cd)" stroke="#b9cde0"/>
-  <rect x="28" y="106" width="34" height="42" rx="4" fill="#c6d8ea"/><path d="M70 112h70M70 122h58M70 132h64M28 160h50M28 168h38" stroke="#a9bfd4" stroke-width="3" stroke-linecap="round"/></g>
   <rect class="g9-slot" x="58" y="18" width="56" height="178" rx="8"/>
   <g class="g9-key" filter="url(#k9Sh)"><g transform="translate(68 30) scale(1.2)">${KEY_PART}</g></g>
   <path class="g9-tip" d="M86 13l-5 6h10z"/>
@@ -3509,7 +3793,7 @@ const GUIDE_SVG = `<svg class="g9" viewBox="0 0 340 214" role="img" aria-label="
   <rect class="g9-wood" x="178" y="10" width="152" height="194" rx="12" opacity=".35"/>
   <path class="g9-hor" d="M196 86h116"/>
   <g class="g9-rays"><path d="M254 98L222 178M254 98L286 178"/></g>
-  <path class="g9-table" d="M188 184h132"/><rect x="216" y="179" width="76" height="4" rx="1.5" fill="#bcd2e6"/><rect x="228" y="175.5" width="52" height="4" rx="2" fill="#8c96a2"/>
+  <path class="g9-table" d="M188 184h132"/><rect x="228" y="175.5" width="52" height="4" rx="2" fill="#8c96a2"/>
   <g class="g9-phone"><rect x="198" y="80" width="112" height="12" rx="6" fill="url(#k9Ph)"/><rect x="246" y="92" width="16" height="3.5" rx="1.5" fill="#2a2d33"/><rect x="203" y="82.5" width="102" height="2" rx="1" fill="#6b727d" opacity=".6"/></g>
   <text class="g9-a1" x="198" y="54">18°</text><text class="g9-a0" x="198" y="54">0°</text>
   <g class="g9-lvl"><circle class="g9-ring" cx="306" cy="36" r="15"/><path class="g9-cross" d="M306 26v20M296 36h20"/><circle class="g9-bub" cx="306" cy="36" r="5.5"/></g>
@@ -3517,7 +3801,7 @@ const GUIDE_SVG = `<svg class="g9" viewBox="0 0 340 214" role="img" aria-label="
 <rect class="g9-flash" x="0" y="0" width="340" height="214" rx="18"/>
 <g class="g9-ok"><circle cx="170" cy="107" r="20"/><path d="M160 107l7 7 13-14"/></g>
 </svg>`;
-const GUIDE_CAP = `<div class="g9cap"><span><b>1</b>La llave con la punta hacia arriba, apoyada sobre la tarjeta.</span><span><b>2</b>El celular acostado, paralelo a la mesa, como si fuera un techo: 0°.</span></div>`;
+const GUIDE_CAP = `<div class="g9cap"><span><b>1</b>La llave sola sobre la mesa, con la punta hacia arriba.</span><span><b>2</b>El celular acostado, paralelo a la mesa, como si fuera un techo: 0°.</span></div>`;
 
 /* ---------- v0.9 · cámara con guía: recuadro fijo, llave detectada sola y nivel ---------- */
 const camAllowed = () => { try { const p = document.permissionsPolicy || document.featurePolicy; return !(p && p.allowsFeature) || p.allowsFeature('camera'); } catch { return true; } };
@@ -3622,8 +3906,8 @@ function camUpdate() {
   if (sl) sl.dataset.st = ready ? 'ok' : found ? 'mid' : '';
   if (shot) shot.classList.toggle('go', ready || (found && lvlMid));
   const now = Date.now();
-  if (ready) { if (!CAM.ok0) CAM.ok0 = now; const p = Math.min(1, (now - CAM.ok0) / AUTO_MS); if (shot) shot.style.setProperty('--p', p); if (p >= 1) camShot(true); }
-  else { CAM.ok0 = 0; if (shot) shot.style.setProperty('--p', 0); }
+  if (ready) { CAM.okN = (CAM.okN || 0) + 1; if (!CAM.rdy) { CAM.rdy = true; buzz(25); } if (!CAM.ok0) CAM.ok0 = now; const p = Math.min(1, (now - CAM.ok0) / AUTO_MS); if (shot) shot.style.setProperty('--p', p); if (p >= 1 && CAM.okN >= 2) camShot(true); }
+  else { CAM.ok0 = 0; CAM.okN = 0; CAM.rdy = false; if (shot) shot.style.setProperty('--p', 0); }
 }
 function camOpen() {
   let perm = null;
@@ -3631,7 +3915,7 @@ function camOpen() {
   let gp; try { gp = navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: false }); } catch (e) { gp = Promise.reject(e); }
   gp.then(st => {
     CAM.stream = st; CAM.busy = false; const v = $('camV'); v.srcObject = st; try { const p = v.play(); if (p && p.catch) p.catch(() => {}); } catch {}
-    $('camOv').hidden = false; document.documentElement.classList.add('camon'); camDraw(); CAM.got = false; CAM.tilt = null; CAM.ori = undefined; CAM.last = null; CAM.ok0 = 0; camLevel(undefined);
+    $('camOv').hidden = false; document.documentElement.classList.add('camon'); camDraw(); CAM.got = false; CAM.tilt = null; CAM.ori = undefined; CAM.last = null; CAM.ok0 = 0; CAM.sm = null; CAM.rdy = false; CAM.okN = 0; camLevel(undefined);
     addEventListener('deviceorientation', camOri); addEventListener('resize', camDraw);
     clearTimeout(CAM.tm); CAM.tm = setTimeout(() => { if (!CAM.got) camLevel(null); }, 1800);
     clearInterval(CAM.iv); CAM.iv = setInterval(camScan, 280);
@@ -3645,7 +3929,8 @@ function camClose() {
   if (CAM.stream) try { CAM.stream.getTracks().forEach(t => t.stop()); } catch {}
   CAM.stream = null; const v = $('camV'); if (v) v.srcObject = null; $('camOv').hidden = true; document.documentElement.classList.remove('camon');
 }
-function camOri(e) { if (e.beta == null || e.gamma == null) return; CAM.got = true; camLevel({ b: +e.beta, g: +e.gamma }); }
+function camOri(e) { if (e.beta == null || e.gamma == null) return; CAM.got = true; const s = CAM.sm, f = (o, n) => Math.abs(n - o) > 3 ? n : o + (n - o) * 0.35; CAM.sm = s ? { b: f(s.b, +e.beta), g: f(s.g, +e.gamma) } : { b: +e.beta, g: +e.gamma }; camLevel({ b: CAM.sm.b, g: CAM.sm.g }); }
+const buzz = p => { try { if (navigator.vibrate) navigator.vibrate(p); } catch {} };
 function camLevel(o) {
   const lv = $('camLvl'), bub = $('camBub'), deg = $('camDeg');
   if (o === undefined) { lv.hidden = false; lv.dataset.st = ''; deg.textContent = ''; camUpdate(); return; }
@@ -3662,7 +3947,7 @@ function camFrame() {
 function camShot(auto) {
   if (CAM.busy) return; let u = null; try { u = camFrame(); } catch {}
   if (!u) { toast('Todavía no se ve la cámara. Esperá un segundo y probá de nuevo.'); return; }
-  CAM.busy = true; const t = CAM.tilt, sc = CAM.last; const ov = $('camOv'); ov.classList.add('flash');
+  CAM.busy = true; buzz([18, 40, 18]); const t = CAM.tilt, sc = CAM.last; const ov = $('camOv'); ov.classList.add('flash');
   setTimeout(() => {
     ov.classList.remove('flash'); camClose(); C.tilt = t; C.scan = sc ? { auto: !!auto, ang: sc.ang } : null;
     cliPrepare(u, 'camara-guiada.jpg', 'image/jpeg', Math.round(u.length * 0.75));
@@ -3693,7 +3978,7 @@ function photoChecks() {
 }
 function cliQuality() {
   const ch = photoChecks(), bad = ch.filter(c => !c.ok), q = $('cQ'), box = $('cPrevBox'); if (box) box.hidden = false; if (!q) return;
-  const head = !S.v ? ['bad', 'No encontramos la llave en la foto. Probá otra vez con la llave sobre la tarjeta, la punta hacia arriba y más luz. Si no sale, seguí igual y la vemos en el local.']
+  const head = !S.v ? ['bad', 'No encontramos la llave en la foto. Probá otra vez con la llave sola sobre la mesa, la punta hacia arriba y más luz. Si no sale, seguí igual y la vemos en el local.']
     : bad.length ? ['warn', 'Se ve la llave, pero la foto se puede mejorar. Si podés, sacala de nuevo; si no, seguí igual.'] : ['ok', 'La llave se ve bien. Podés seguir.'];
   q.className = 'cq ' + head[0];
   q.innerHTML = `<span>${esc(head[1])}</span><ul class="pchk">${ch.map(c => `<li data-ok="${c.ok}"><i>${c.ok ? '✓' : '!'}</i>${esc(c.t)}</li>`).join('')}</ul>`;
@@ -3846,12 +4131,9 @@ function encDraw() {
 function encPaint() {
   const c = $('encC'); if (!c) return; const s = ENC.slot || encSlot(), dpr = Math.min(2, devicePixelRatio || 1);
   c.width = Math.round(s.W * dpr); c.height = Math.round(s.H * dpr); const g = c.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0);
-  if (!ENC.img) {   // antes de la foto: una mesa con la tarjeta debajo, para que se entienda cómo va (nada de pantalla negra)
+  if (!ENC.img) {   // antes de la foto: la mesa, para que se entienda cómo va (nada de pantalla negra)
     const gr = g.createLinearGradient(0, 0, 0, s.H); gr.addColorStop(0, '#3a3f46'); gr.addColorStop(1, '#22262b'); g.fillStyle = gr; g.fillRect(0, 0, s.W, s.H);
-    const cw = Math.min(s.W * 0.8, s.w * 2.1), chh = cw * 0.63, cx0 = s.W / 2 - cw / 2, cy0 = s.y + s.h * 0.2;
-    g.fillStyle = 'rgba(214,222,232,.22)'; g.strokeStyle = 'rgba(255,255,255,.35)'; g.lineWidth = 1.5; g.beginPath();
-    if (g.roundRect) g.roundRect(cx0, cy0, cw, chh, 14); else g.rect(cx0, cy0, cw, chh); g.fill(); g.stroke();
-    g.fillStyle = 'rgba(255,255,255,.55)'; g.font = '600 12px system-ui, sans-serif'; g.textAlign = 'left'; g.fillText('Tarjeta o DNI (tapá los números)', cx0 + 12, cy0 + chh - 12);
+    g.fillStyle = 'rgba(255,255,255,.5)'; g.font = '600 12px system-ui, sans-serif'; g.textAlign = 'center'; g.fillText('Llave sola sobre la mesa, punta arriba', s.W / 2, s.y + s.h + 22);
     return;
   }
   g.fillStyle = '#111'; g.fillRect(0, 0, s.W, s.H);
@@ -3891,7 +4173,7 @@ function encChecks() {
   const tip = $('encTip'), sl = $('encSlot'), ok = $('encOk');
   if (C.svc !== 'copia') { tip.textContent = 'Revisá que se vea toda la llave y la parte rota'; $('encSub').textContent = 'Si no se ve bien, sacá otra'; if (sl) sl.dataset.st = 'mid'; ok.classList.add('go'); return; }
   const ch = photoChecks(), bad = ch.filter(c => !c.ok), has = !!S.v;
-  tip.textContent = !has ? 'No encontramos la llave: sacá otra con la llave sobre la tarjeta y más luz' : bad.length ? bad[0].t + ': si podés, sacá otra' : '¡Perfecto! La llave quedó bien';
+  tip.textContent = !has ? 'No encontramos la llave: sacá otra con la llave sobre la mesa y más luz' : bad.length ? bad[0].t + ': si podés, sacá otra' : '¡Perfecto! La llave quedó bien';
   $('encSub').textContent = has ? 'Podés moverla con el dedo para ver cómo encaja' : 'La punta hacia arriba, el celular paralelo a la mesa';
   const c1 = $('encC1'), c2 = $('encC2'); c1.dataset.st = has ? (ch.find(c => c.k === 'derecha' && !c.ok) ? 'mid' : 'ok') : 'bad'; c1.textContent = has ? 'Llave' : 'Sin llave';
   const par = ch.find(c => c.k === 'paralelo'); c2.dataset.st = par ? (par.ok ? 'ok' : 'mid') : 'off'; c2.textContent = par && par.ok ? 'Paralelo' : 'Inclinado';
