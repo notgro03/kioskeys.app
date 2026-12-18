@@ -1,5 +1,5 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
-<title>KiosKeys v1.5 · Cerrajería digital</title>
+<title>KiosKeys v1.5.2 · Cerrajería digital</title>
 <meta name="claude:search" content="App de cerrajería digital para pedir copias de llaves de auto, cambio de carcasa o pila y cotizaciones desde el celular. El cliente apoya la llave en la mesa, saca una foto guiada con el nivel del celular y el taller la analiza, cotiza y confirma el turno. Diseño claro y minimalista, parecido a una app de turnos.">
 <meta name="claude:search" content="Herramienta para leer el código de una llave de auto de canal (inserto) a partir de una foto. Se carga la foto, el inserto se encuadra y endereza solo, y la tabla muestra el nivel de cada posición con su confianza. Permite calibrar un perfil con una llave de código conocido y marca las posiciones donde dos métodos de lectura no coinciden. Interfaz oscura, también conocida como decodificador de llaves o lector de cortes. También mide el ancho real de la hoja con una tarjeta de referencia (bancaria o DNI, 85,60 × 53,98 mm) apoyada debajo de la llave. Muestra las combinaciones más probables cuando una posición queda en duda, qué posiciones usa cada cerradura (puerta, encendido, guantera) y tiene tema de colores Kioskeys u oro. Tiene un modo cliente para el celular (elegir el auto y la llave, sacar la foto guiada y mandar un archivo de registro) y un modo taller con bandeja de registros para leer, corregir y marcar verificado cada código, además de un catálogo con el dibujo de la grilla de cada inserto.">
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -3513,7 +3513,7 @@ function buildReg() {
   if (withKey) { const f = C.fotoUrl ? { dataUrl: C.fotoUrl, w: S.W, h: S.H } : photoData(); foto = { nombre: S.name, tipo: 'image/jpeg', anchoPx: f.w, altoPx: f.h, dataUrl: f.dataUrl, de: 'llave' }; }
   else if (C.svc !== 'copia' && C.cfotoUrl) foto = { nombre: C.svc + '.jpg', tipo: 'image/jpeg', dataUrl: C.cfotoUrl, de: C.svc === 'carcasa' ? 'carcasa' : 'consulta' };
   const r = {
-    tipo: 'kioskeys-registro', version: 4, id: newId(), tk: Math.random().toString(36).slice(2, 10) + Math.random().toString(36).slice(2, 10), creado: new Date().toISOString(), herramienta: 'KiosKeys v1.5',
+    tipo: 'kioskeys-registro', version: 4, id: newId(), tk: Math.random().toString(36).slice(2, 10) + Math.random().toString(36).slice(2, 10), creado: new Date().toISOString(), herramienta: 'KiosKeys v1.5.2',
     servicio: C.svc, vehiculo: { marca: cliBrand(), modelo: C.modelo.trim(), anio: C.anio.trim() },
     llave: { perfilId: null, nombre: 'La elige el taller', otraLlave: C.svc === 'reposicion' ? C.otra : null },
     pila: C.svc === 'pila' || C.pila, pilaBonificada: pilaBon() && C.pila,
@@ -3587,7 +3587,7 @@ $('cAgain').addEventListener('click', async () => { if (!C.sent) return; cliDone
 $('cDl').addEventListener('click', async () => { if (C.sent) $('cDoneMsg').textContent = (await download(regFileName(C.sent), JSON.stringify(C.sent))) ? 'Archivo guardado.' : 'No se pudo guardar el archivo en este celular.'; });
 $('cCopy').addEventListener('click', async () => { if (C.sent) $('cDoneMsg').textContent = await copyText(regText(C.sent)) ? 'Pedido copiado: pegalo en WhatsApp.' : 'No se pudo copiar.'; });
 $('cNew').addEventListener('click', () => { Object.assign(C, blankC(), { nombre: C.nombre, wa: C.wa }); cliSave(); cliRender(); });
-/* ---------- v1.5 · llave digital en 3D (three.js desde CDN, con respaldo dibujado si no carga) ---------- */
+/* ---------- v1.5.2 · llave digital en 3D (three.js desde CDN, con respaldo dibujado si no carga) ---------- */
 const K3 = { mod: null, inst: null, fail: false };
 const K3_URL = 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 function k3Load() {
@@ -3597,12 +3597,52 @@ function k3Load() {
     .then(m => (K3.mod = m)).catch(e => { K3.fail = true; throw e; });
 }
 function k3Stop() { const i = K3.inst; K3.inst = null; if (i) try { i.stop(); } catch {} }
-// forma de la llave de respaldo (sin 3D): misma silueta, girando con CSS
+// logos reales de cada marca (dibujo oficial en un color, de la colección Simple Icons, servida por el mismo CDN que el 3D)
+const K3_LOGO_URL = 'https://cdn.jsdelivr.net/npm/simple-icons@16.41.0/icons/';
+const K3_SLUG = { Chevrolet: 'chevrolet', Fiat: 'fiat', Volkswagen: 'volkswagen', Ford: 'ford', Renault: 'renault', Peugeot: 'peugeot', 'Citroën': 'citroen', Toyota: 'toyota', Honda: 'honda', Nissan: 'nissan', Jeep: 'jeep', Hyundai: 'hyundai', Kia: 'kia', Chery: 'chery', 'Mercedes-Benz': 'mercedes', BMW: 'bmw', Audi: 'audi', Suzuki: 'suzuki', Mitsubishi: 'mitsubishi', RAM: 'ram', DS: 'dsautomobiles', Iveco: 'iveco', Volvo: 'volvo', 'Land Rover': 'landrover', Mini: 'mini', Subaru: 'subaru', Mazda: 'mazda', 'Alfa Romeo': 'alfaromeo', Seat: 'seat', Smart: 'smart' };
+// el de Chevrolet viene ya guardado, así la llave de prueba lo muestra aunque no haya conexión
+const K3_LOGOS = { chevrolet: 'M23.905 9.784H15.92V8.246a.157.157 0 00-.157-.158H8.238a.157.157 0 00-.157.158v1.538H2.358c-.087 0-.193.07-.237.158L.02 14.058c-.045.088-.011.157.077.157H8.08v1.54c0 .086.07.157.157.157h7.525c.087 0 .157-.07.157-.157v-1.54h5.723c.087 0 .193-.07.238-.157l2.1-4.116c.045-.087.011-.158-.076-.158m-2.494.996l-1.244 2.437h-5.232v1.708H9.07v-1.708H2.595L3.84 10.78h5.232V9.073h5.864v1.707z' };
+const K3_LOGO_WAIT = {};
+const k3PathOk = d => typeof d === 'string' && d.length > 4 && d.length < 40000 && /^[MmLlHhVvCcSsQqTtAaZz0-9.,eE\s+-]+$/.test(d);
+function k3Logo(marca) {
+  const slug = K3_SLUG[String(marca || '')];
+  if (!slug) return Promise.resolve(null);
+  if (K3_LOGOS[slug]) return Promise.resolve(K3_LOGOS[slug]);
+  if (!K3_LOGO_WAIT[slug]) K3_LOGO_WAIT[slug] = Promise.race([
+    fetch(K3_LOGO_URL + slug + '.svg').then(r => (r.ok ? r.text() : '')).then(t => {
+      const d = [...String(t).matchAll(/ d="([^"]+)"/g)].map(m => m[1]).join(' ');
+      if (!k3PathOk(d)) return null; K3_LOGOS[slug] = d; return d;
+    }),
+    new Promise(ok => setTimeout(() => ok(null), 8000))
+  ]).catch(() => null).then(d => { if (!d) delete K3_LOGO_WAIT[slug]; return d; });
+  return K3_LOGO_WAIT[slug];
+}
+const k3LogoNow = marca => K3_LOGOS[K3_SLUG[String(marca || '')]] || null;
+// silueta de la cabeza (llave con chip, como la original): en mm, la hoja sale de y=0 hacia arriba
+const K3_HEAD = { H: 45, hole: [0, -37.7, 4.6, 2.6], logo: [0, -23, 24, 13], band: -14.4 };
+function k3HeadPath(P) {
+  P.moveTo(0, 0); P.lineTo(16.5, 0); P.quadraticCurveTo(22.6, 0, 22.8, -5.5);
+  P.bezierCurveTo(23.2, -16, 22.6, -28, 21.2, -37); P.quadraticCurveTo(20.2, -44.6, 13.5, -45);
+  P.lineTo(-13.5, -45); P.quadraticCurveTo(-20.2, -44.6, -21.2, -37);
+  P.bezierCurveTo(-22.6, -28, -23.2, -16, -22.8, -5.5); P.quadraticCurveTo(-22.6, 0, -16.5, 0); P.closePath ? P.closePath() : P.lineTo(0, 0);
+}
+// dibujo de respaldo (sin 3D): misma silueta, cabeza arriba, con el logo real si ya está guardado; si no, el nombre de la marca
+function k3LogoSVG(marca, cx, cy, w) {
+  const d = k3LogoNow(marca);
+  if (d && k3PathOk(d)) { const s = w / 24; return `<path d="${d}" fill="#3b4048" stroke="#6b737e" stroke-width="${(0.25 / s).toFixed(2)}" transform="translate(${(cx - 12 * s).toFixed(2)} ${(cy - 12 * s).toFixed(2)}) scale(${s.toFixed(4)})"/>`; }
+  const m = String(marca || '').trim(); if (!m || m === 'Otra') return '';
+  const t = m.replace(/[&<>"]/g, '').slice(0, 14).toUpperCase();
+  return `<text x="${cx}" y="${cy + 1.3}" text-anchor="middle" font-size="${t.length > 7 ? 2.6 : 3.6}" font-weight="700" fill="#4a515b" font-family="system-ui,sans-serif" letter-spacing=".2">${t}</text>`;
+}
 function k3Flat(spec) {
   const n = spec.cuts.length, pts = spec.cuts.map((c, i) => `${15 + (c - (spec.niveles + 1) / 2) * 2.2},${10 + i * (40 / Math.max(1, n - 1))}`).join(' ');
-  return `<div class="k3flat"><svg viewBox="0 0 30 104" aria-hidden="true"><defs><linearGradient id="k3fb" x1="0" x2="1"><stop offset="0" stop-color="#8f98a4"/><stop offset=".5" stop-color="#f4f7fa"/><stop offset="1" stop-color="#858f9b"/></linearGradient></defs>` +
-    `<path d="M10.5 56V7q0-6 4.5-7 4.5 1 4.5 7v49z" fill="url(#k3fb)" stroke="#5ad1ff" stroke-width=".4"/><polyline points="${pts}" fill="none" stroke="#2fb6ff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>` +
-    `<rect x="7" y="54" width="16" height="7" rx="2" fill="#c9d0d8"/><rect x="0" y="60" width="30" height="44" rx="12" fill="#15181d" stroke="#5ad1ff" stroke-width=".5"/><circle cx="10" cy="74" r="4" fill="#3a3f47"/><circle cx="20" cy="74" r="4" fill="#3a3f47"/><circle cx="15" cy="88" r="4" fill="#3a3f47"/></svg></div>`;
+  // cabeza: misma forma que el 3D, escalada a 30 de ancho (factor 0.6) con la hoja arriba
+  const k = 0.6, X = x => (15 + x * k).toFixed(2), Y = y => (58 - y * k).toFixed(2);
+  const head = `M${X(0)} ${Y(0)}L${X(16.5)} ${Y(0)}Q${X(22.6)} ${Y(0)} ${X(22.8)} ${Y(-5.5)}C${X(23.2)} ${Y(-16)} ${X(22.6)} ${Y(-28)} ${X(21.2)} ${Y(-37)}Q${X(20.2)} ${Y(-44.6)} ${X(13.5)} ${Y(-45)}L${X(-13.5)} ${Y(-45)}Q${X(-20.2)} ${Y(-44.6)} ${X(-21.2)} ${Y(-37)}C${X(-22.6)} ${Y(-28)} ${X(-23.2)} ${Y(-16)} ${X(-22.8)} ${Y(-5.5)}Q${X(-22.6)} ${Y(0)} ${X(-16.5)} ${Y(0)}Z`;
+  return `<div class="k3flat"><svg viewBox="0 0 30 90" aria-hidden="true"><defs><linearGradient id="k3fb" x1="0" x2="1"><stop offset="0" stop-color="#8f98a4"/><stop offset=".5" stop-color="#f4f7fa"/><stop offset="1" stop-color="#858f9b"/></linearGradient><linearGradient id="k3fh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a2d33"/><stop offset="1" stop-color="#141518"/></linearGradient></defs><g transform="rotate(180 15 45)">` +
+    `<path d="M12.2 60V5q0-5 2.8-5 2.8 0 2.8 5v55z" fill="url(#k3fb)" stroke="#5ad1ff" stroke-width=".3"/><polyline points="${pts}" fill="none" stroke="#2fb6ff" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>` +
+    `<path d="${head}" fill="url(#k3fh)" stroke="#5ad1ff" stroke-width=".4"/><rect x="${X(-21.5)}" y="${Y(-0.6)}" width="${(43 * k).toFixed(2)}" height="${(14 * k).toFixed(2)}" fill="#101113" opacity=".55"/>` +
+    `<ellipse cx="15" cy="${Y(-37.7)}" rx="${(4.6 * k).toFixed(2)}" ry="${(2.6 * k).toFixed(2)}" fill="#f6f8fb" stroke="#0c0d10" stroke-width=".3"/></g>${k3LogoSVG(spec.marca, 15, 90 - Y(-23), 15)}</svg></div>`;
 }
 function k3Mount(el, spec) {
   k3Stop(); el.innerHTML = '<div class="k3load">Armando tu llave en 3D…</div>';
@@ -3610,62 +3650,125 @@ function k3Mount(el, spec) {
   k3Load().then(T => { if (alive && K3.inst === handle) K3.inst = k3Scene(T, el, spec); })
     .catch(() => { if (alive) el.innerHTML = k3Flat(spec); });
 }
+// relieve del logo: se dibuja en un lienzo y se usa como altura punto por punto
+function k3LogoHeight(d, marca, Wmm, Hmm, ppm) {
+  const cw = Math.round(Wmm * ppm), ch = Math.round(Hmm * ppm), c = document.createElement('canvas'); c.width = cw; c.height = ch;
+  const g = c.getContext('2d'); g.fillStyle = '#000'; g.fillRect(0, 0, cw, ch); g.fillStyle = '#fff';
+  if (d) {
+    // medir el dibujo para encajarlo en el recuadro sin deformarlo
+    const m = document.createElement('canvas'); m.width = m.height = 240; const mg = m.getContext('2d'); mg.scale(10, 10); mg.fill(new Path2D(d));
+    const px = mg.getImageData(0, 0, 240, 240).data; let x0 = 240, y0 = 240, x1 = -1, y1 = -1;
+    for (let y = 0; y < 240; y++) for (let x = 0; x < 240; x++) if (px[(y * 240 + x) * 4 + 3] > 20) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+    if (x1 < 0) return null;
+    const bw = (x1 - x0 + 1) / 10, bh = (y1 - y0 + 1) / 10, sc = Math.min((cw - 8) / bw, (ch - 8) / bh);
+    g.save(); g.filter = 'blur(' + (ppm * 0.09).toFixed(1) + 'px)'; g.translate(cw / 2, ch / 2); g.scale(sc, sc); g.translate(-(x0 / 10 + bw / 2), -(y0 / 10 + bh / 2)); g.fill(new Path2D(d)); g.restore();
+  } else {
+    const t = String(marca || '').trim(); if (!t || t === 'Otra') return null;
+    const tt = t.toUpperCase().slice(0, 14); let fs = ch * 0.62; g.font = `800 ${fs}px system-ui,sans-serif`; const tw = g.measureText(tt).width; if (tw > cw - 10) { fs *= (cw - 10) / tw; g.font = `800 ${fs}px system-ui,sans-serif`; }
+    g.filter = 'blur(' + (ppm * 0.09).toFixed(1) + 'px)'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(tt, cw / 2, ch / 2 + fs * 0.04);
+  }
+  const data = g.getImageData(0, 0, cw, ch).data, h = new Float32Array(cw * ch);
+  for (let i = 0; i < cw * ch; i++) h[i] = data[i * 4] / 255;
+  return { w: cw, h: ch, v: h };
+}
+function k3BladeGeo(T, o) {
+  const { L, w, t, gw, gd, cx } = o, NU = 72, NV = 240, tipS = L - 6.5;
+  const hw = v => v <= tipS ? w / 2 : Math.max(0.04, w / 2 * Math.sqrt(Math.max(0, 1 - Math.pow((v - tipS) / 7.2, 2))));
+  const sm = (a, b, x) => { const k = Math.min(1, Math.max(0, (x - a) / (b - a))); return k * k * (3 - 2 * k); };
+  const zt = (u, v) => {
+    const h = hw(v), c = Math.max(-h + gw / 2 + 0.5, Math.min(h - gw / 2 - 0.5, cx(v)));
+    const d = Math.abs(u - c), cut = (1 - sm(gw / 2 - 0.42, gw / 2 + 0.06, d)) * sm(1.2, 2.6, v);
+    const ch = 0.32 * sm(h - 0.55, h, Math.abs(u)); // chaflán del borde
+    return t / 2 - gd * cut - ch;
+  };
+  const vend = tipS + 7.2;
+  const mk = (fn, nu) => {
+    const pos = [], idx = [];
+    for (let j = 0; j <= NV; j++) { const v = vend * j / NV; for (let i = 0; i <= nu; i++) pos.push(...fn(i / nu, v)); }
+    for (let j = 0; j < NV; j++) for (let i = 0; i < nu; i++) { const a = j * (nu + 1) + i, b = a + nu + 1; idx.push(a, a + 1, b, a + 1, b + 1, b); }
+    const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); return g;
+  };
+  return [
+    mk((s, v) => { const h = hw(v), u = -h + 2 * h * s; return [u, v, zt(u, v)]; }, NU),
+    mk((s, v) => { const h = hw(v), u = h - 2 * h * s; return [u, v, -zt(u, v)]; }, NU),
+    mk((s, v) => { const h = hw(v), z = zt(h, v); return [h, v, z - 2 * z * s]; }, 2),
+    mk((s, v) => { const h = hw(v), z = zt(-h, v); return [-h, v, -z + 2 * z * s]; }, 2),
+  ];
+}
 function k3Scene(T, el, spec) {
-  el.innerHTML = '';
+  el.innerHTML = ''; let alive = true;
   const W = () => Math.max(200, el.clientWidth), H = () => Math.max(220, el.clientHeight);
   const r = new T.WebGLRenderer({ antialias: true, alpha: true });
   r.setPixelRatio(Math.min(2, window.devicePixelRatio || 1)); r.setSize(W(), H());
-  r.outputColorSpace = T.SRGBColorSpace; r.toneMapping = T.ACESFilmicToneMapping; r.toneMappingExposure = 1.05;
+  r.outputColorSpace = T.SRGBColorSpace; r.toneMapping = T.ACESFilmicToneMapping; r.toneMappingExposure = 1.12;
   el.appendChild(r.domElement); r.domElement.setAttribute('aria-label', 'Tu llave en 3D: arrastrá para girarla');
   const scene = new T.Scene(), cam = new T.PerspectiveCamera(32, W() / H(), 1, 1000);
-  cam.position.set(0, 4, 250); cam.lookAt(0, 4, 0);
+  cam.position.set(0, 4, 235); cam.lookAt(0, 4, 0);
   // reflejos: un "estudio" pintado en un lienzo (sin descargar nada más)
   const cv = document.createElement('canvas'); cv.width = 512; cv.height = 256; const g = cv.getContext('2d');
-  const gr = g.createLinearGradient(0, 0, 0, 256); gr.addColorStop(0, '#dfe9ff'); gr.addColorStop(0.45, '#5b6b8c'); gr.addColorStop(0.55, '#1a2236'); gr.addColorStop(1, '#070a12');
-  g.fillStyle = gr; g.fillRect(0, 0, 512, 256); g.fillStyle = 'rgba(255,255,255,.95)'; g.fillRect(60, 40, 90, 30); g.fillRect(330, 30, 120, 22); g.fillStyle = 'rgba(90,209,255,.8)'; g.fillRect(220, 70, 60, 10);
+  const gr = g.createLinearGradient(0, 0, 0, 256); gr.addColorStop(0, '#e6eeff'); gr.addColorStop(0.42, '#6a7a9c'); gr.addColorStop(0.55, '#1a2236'); gr.addColorStop(1, '#070a12');
+  g.fillStyle = gr; g.fillRect(0, 0, 512, 256); g.fillStyle = 'rgba(255,255,255,.95)'; g.fillRect(60, 40, 90, 30); g.fillRect(330, 30, 120, 22); g.fillRect(200, 18, 40, 70); g.fillStyle = 'rgba(90,209,255,.8)'; g.fillRect(220, 96, 60, 10);
   const et = new T.CanvasTexture(cv); et.mapping = T.EquirectangularReflectionMapping; et.colorSpace = T.SRGBColorSpace;
   const pm = new T.PMREMGenerator(r), env = pm.fromEquirectangular(et).texture; scene.environment = env; et.dispose();
-  scene.add(new T.HemisphereLight(0xcfe3ff, 0x0b1020, 0.6));
-  const d1 = new T.DirectionalLight(0xffffff, 1.6); d1.position.set(40, 60, 80); scene.add(d1);
+  scene.add(new T.HemisphereLight(0xcfe3ff, 0x0b1020, 0.7));
+  const d1 = new T.DirectionalLight(0xffffff, 1.9); d1.position.set(50, 70, 80); scene.add(d1);
   const d2 = new T.DirectionalLight(0x5ad1ff, 0.9); d2.position.set(-60, -20, 40); scene.add(d2);
+  const d3 = new T.DirectionalLight(0xffffff, 0.8); d3.position.set(0, 80, -60); scene.add(d3);
+  const d4 = new T.DirectionalLight(0xffffff, 0.6); d4.position.set(-40, 50, -80); scene.add(d4);
 
-  const rig = new T.Group(), key = new T.Group(); rig.rotation.z = -0.38; rig.add(key); scene.add(rig);
-  const steel = new T.MeshStandardMaterial({ color: 0xdfe3e8, metalness: 1, roughness: 0.22 });
-  const steelDk = new T.MeshStandardMaterial({ color: 0x7d8692, metalness: 1, roughness: 0.42 });
-  const plastic = new T.MeshStandardMaterial({ color: spec.color || 0x16191e, metalness: 0.15, roughness: 0.35 });
-  const rubber = new T.MeshStandardMaterial({ color: 0x3a3f47, metalness: 0, roughness: 0.75 });
-  const glow = new T.MeshBasicMaterial({ color: 0x38c6ff, transparent: true, opacity: 0.9, blending: T.AdditiveBlending, depthWrite: false });
-  const lineM = new T.LineBasicMaterial({ color: 0x5ad1ff, transparent: true, opacity: 0.28 });
-  const own = [steel, steelDk, plastic, rubber, glow, lineM];
-  const geos = [];
-  const add = (geo, mat, edges) => { geos.push(geo); const m = new T.Mesh(geo, mat); key.add(m); if (edges) { const eg = new T.EdgesGeometry(geo, 30); geos.push(eg); const l = new T.LineSegments(eg, lineM); m.add(l); } return m; };
-  const rrect = (w, h, rad) => { const s = new T.Shape(), x = -w / 2, y = -h / 2; s.moveTo(x + rad, y); s.lineTo(x + w - rad, y); s.quadraticCurveTo(x + w, y, x + w, y + rad); s.lineTo(x + w, y + h - rad); s.quadraticCurveTo(x + w, y + h, x + w - rad, y + h); s.lineTo(x + rad, y + h); s.quadraticCurveTo(x, y + h, x, y + h - rad); s.lineTo(x, y + rad); s.quadraticCurveTo(x, y, x + rad, y); return s; };
-  // cabeza (control de 3 botones)
-  const hd = 12, head = add(new T.ExtrudeGeometry(rrect(32, 42, 11), { depth: hd, bevelEnabled: true, bevelThickness: 1.6, bevelSize: 1.6, bevelSegments: 4, curveSegments: 18 }), plastic, true);
-  head.position.set(0, -25, -hd / 2);
-  for (const [x, y] of [[-7, -17], [7, -17], [0, -32]]) { const b = add(new T.CylinderGeometry(4.6, 4.8, 2.2, 28), rubber); b.rotation.x = Math.PI / 2; b.position.set(x, y, hd / 2 + 1.4); }
-  const ring = add(new T.CylinderGeometry(5.4, 5.4, 9, 32), steel); ring.position.set(0, -2.5, 0);
-  // hoja (navaja) con la punta redondeada
-  const L = 46, wB = 9.4, tB = 3.2, bs = new T.Shape();
-  bs.moveTo(-wB / 2, 0); bs.lineTo(wB / 2, 0); bs.lineTo(wB / 2, L - 5); bs.quadraticCurveTo(wB / 2, L, 0, L + 1); bs.quadraticCurveTo(-wB / 2, L, -wB / 2, L - 5); bs.lineTo(-wB / 2, 0);
-  const blade = add(new T.ExtrudeGeometry(bs, { depth: tB, bevelEnabled: true, bevelThickness: 0.35, bevelSize: 0.35, bevelSegments: 2 }), steel, true);
-  blade.position.set(0, 1.5, -tB / 2);
-  // canal (corte láser) en las dos caras, siguiendo el código
-  const n = spec.cuts.length, lv = spec.niveles || 4, y0 = 6, y1 = L - 7, amp = 2.6;
+  const rig = new T.Group(), key = new T.Group(); rig.rotation.z = Math.PI - 0.38; rig.add(key); scene.add(rig); // cabeza arriba y hoja abajo, como se ve la llave en la mano
+  const steel = new T.MeshStandardMaterial({ color: 0xe3e7ec, metalness: 1, roughness: 0.18 });
+  const steelCut = new T.MeshStandardMaterial({ color: 0xb9c1cb, metalness: 1, roughness: 0.32 });
+  const glow = new T.MeshBasicMaterial({ color: 0x38c6ff, transparent: true, opacity: 0.85, blending: T.AdditiveBlending, depthWrite: false });
+  const lineM = new T.LineBasicMaterial({ color: 0x5ad1ff, transparent: true, opacity: 0.22 });
+  // plástico negro con textura fina, y la franja de abajo más oscura como en la llave original
+  const HB = K3_HEAD, u0 = -24, v0 = -47, sz = 48, TX = 512;
+  const toPx = (x, y) => [(x - u0) / sz * TX, (1 - (y - v0) / sz) * TX];
+  const mkCanvas = paint => { const c = document.createElement('canvas'); c.width = c.height = TX; paint(c.getContext('2d')); return c; };
+  const noise = (q, base, amp) => { const im = q.getImageData(0, 0, TX, TX), a = im.data; for (let i = 0; i < a.length; i += 4) { const n = (Math.random() - 0.5) * amp; a[i] = Math.max(0, Math.min(255, a[i] + n)); a[i + 1] = Math.max(0, Math.min(255, a[i + 1] + n)); a[i + 2] = Math.max(0, Math.min(255, a[i + 2] + n)); } q.putImageData(im, 0, 0); };
+  const bandY = toPx(0, HB.band)[1];
+  const colC = mkCanvas(q => { q.fillStyle = '#1e2024'; q.fillRect(0, 0, TX, TX); q.fillStyle = '#141518'; q.fillRect(0, bandY, TX, TX - bandY); q.fillStyle = 'rgba(255,255,255,.06)'; q.fillRect(0, bandY - 2, TX, 2); noise(q, 0, 10); });
+  const bumpC = mkCanvas(q => { q.fillStyle = '#808080'; q.fillRect(0, 0, TX, TX); q.fillStyle = '#6a6a6a'; q.fillRect(0, bandY, TX, TX - bandY); noise(q, 0, 40); });
+  const roughC = mkCanvas(q => { q.fillStyle = '#b4b4b4'; q.fillRect(0, 0, TX, TX); q.fillStyle = '#8c8c8c'; q.fillRect(0, bandY, TX, TX - bandY); });
+  const texs = [colC, bumpC, roughC].map((c, i) => { const t = new T.CanvasTexture(c); if (!i) t.colorSpace = T.SRGBColorSpace; t.repeat.set(1 / sz, 1 / sz); t.offset.set(-u0 / sz, -v0 / sz); t.anisotropy = 4; return t; });
+  const plastic = new T.MeshPhysicalMaterial({ color: 0xffffff, map: texs[0], bumpMap: texs[1], bumpScale: 0.6, roughnessMap: texs[2], roughness: 1, metalness: 0.05, clearcoat: 0.35, clearcoatRoughness: 0.45 });
+  const own = [steel, steelCut, plastic, glow, lineM], geos = [], texOwn = [...texs];
+  const add = (geo, mat, edges, parent) => { geos.push(geo); const m = new T.Mesh(geo, mat); (parent || key).add(m); if (edges) { const eg = new T.EdgesGeometry(geo, 35); geos.push(eg); m.add(new T.LineSegments(eg, lineM)); } return m; };
+  // cabeza: forma de la llave original, con el agujero para el llavero
+  const hd = 8.4, bev = 1.9, face = hd / 2 + bev;
+  const shape = new T.Shape(); k3HeadPath(shape);
+  const [hx, hy, hrx, hry] = HB.hole, hole = new T.Path(); hole.absellipse(hx, hy, hrx, hry, 0, Math.PI * 2, true); shape.holes.push(hole);
+  const head = add(new T.ExtrudeGeometry(shape, { depth: hd, bevelEnabled: true, bevelThickness: bev, bevelSize: bev * 0.9, bevelSegments: 7, curveSegments: 40 }), plastic, true);
+  head.position.z = -hd / 2;
+  // logo de la marca en relieve, de los dos lados (se agrega apenas llega el dibujo)
+  const [lx, ly, lw, lh] = HB.logo, PPM = 18, RELIEF = 0.75, logoMeshes = [];
+  const putLogo = d => {
+    if (!alive) return; const hm = k3LogoHeight(d, spec.marca, lw, lh, PPM); if (!hm) return;
+    const sx = Math.round(lw * 9), sy = Math.round(lh * 9), geo = new T.PlaneGeometry(lw, lh, sx, sy), p = geo.attributes.position, uv = geo.attributes.uv;
+    for (let i = 0; i < p.count; i++) {
+      const x = p.getX(i), y = p.getY(i), cx = Math.min(hm.w - 1, Math.max(0, Math.round((0.5 - x / lw) * (hm.w - 1)))), cy = Math.min(hm.h - 1, Math.max(0, Math.round((0.5 + y / lh) * (hm.h - 1))));
+      p.setZ(i, hm.v[cy * hm.w + cx] * RELIEF); uv.setXY(i, x + lx, y + ly);
+    }
+    geo.computeVertexNormals();
+    for (const side of [1, -1]) { const m = add(side > 0 ? geo : geo.clone(), plastic, false); if (side > 0) m.position.set(lx, ly, face + 0.02); else { m.rotation.y = Math.PI; m.position.set(lx, ly, -face - 0.02); } logoMeshes.push(m); }
+  };
+  const now = k3LogoNow(spec.marca);
+  if (now || !K3_SLUG[String(spec.marca || '')]) putLogo(now); else k3Logo(spec.marca).then(d => putLogo(d));
+  // hoja tallada con el canal de tu código
+  const L = 58, wB = 9.4, tB = 3.2, gw = 3.1, gd = 0.95, n = spec.cuts.length, lv = spec.niveles || 4, y0 = 9, y1 = L - 9, amp = 1.9;
   const xs = c => (c - (lv + 1) / 2) / ((lv - 1) / 2 || 1) * amp;
-  const P = [new T.Vector3(xs(spec.cuts[0]), 1.5 + 1, 0)];
-  spec.cuts.forEach((c, i) => P.push(new T.Vector3(xs(c), 1.5 + y0 + (y1 - y0) * (n > 1 ? i / (n - 1) : 0.5), 0)));
-  P.push(new T.Vector3(xs(spec.cuts[n - 1]) * 0.4, 1.5 + L - 2, 0));
+  const kp = spec.cuts.map((c, i) => [y0 + (y1 - y0) * (n > 1 ? i / (n - 1) : 0.5), xs(c)]);
+  const cx = v => { if (!kp.length) return 0; if (v <= kp[0][0]) return kp[0][1] * Math.min(1, Math.max(0, (v - 1) / (kp[0][0] - 1))); if (v >= kp[kp.length - 1][0]) { const a = kp[kp.length - 1]; return a[1] * Math.max(0, 1 - (v - a[0]) / (L + 1 - a[0])); } for (let i = 1; i < kp.length; i++) if (v <= kp[i][0]) { const [va, xa] = kp[i - 1], [vb, xb] = kp[i], k = (v - va) / (vb - va), e = (1 - Math.cos(Math.PI * k)) / 2; return xa + (xb - xa) * e; } return 0; };
+  const bladeG = new T.Group(); bladeG.position.set(0, -1.2, 0); key.add(bladeG);
+  k3BladeGeo(T, { L, w: wB, t: tB, gw, gd, cx }).forEach((geo, i) => add(geo, i < 2 ? steel : steelCut, false, bladeG));
+  // línea de luz en el fondo del canal y marca en cada corte
+  const P = []; for (let v = 1.5; v <= L - 1.5; v += 0.8) P.push(new T.Vector3(cx(v), v, 0));
   const curve = new T.CatmullRomCurve3(P, false, 'centripetal');
-  for (const side of [1, -1]) {
-    const groove = add(new T.TubeGeometry(curve, 160, 1.15, 12, false), steelDk); groove.scale.set(1, 1, 0.32); groove.position.z = side * (tB / 2 + 0.15);
-    const line = add(new T.TubeGeometry(curve, 160, 0.28, 6, false), glow); line.position.z = side * (tB / 2 + 0.55);
-  }
-  // marcas de cada corte (puntitos de luz)
+  for (const side of [1, -1]) { const line = add(new T.TubeGeometry(curve, 200, 0.17, 6, false), glow, false, bladeG); line.position.z = side * (tB / 2 - gd + 0.2); }
   const dots = [];
-  spec.cuts.forEach((c, i) => { const s = add(new T.SphereGeometry(0.75, 12, 12), glow); s.position.set(xs(c), 1.5 + y0 + (y1 - y0) * (n > 1 ? i / (n - 1) : 0.5), tB / 2 + 0.7); dots.push(s); });
+  kp.forEach(([v, x]) => { const s = add(new T.SphereGeometry(0.55, 12, 12), glow, false, bladeG); s.position.set(x, v, tB / 2 - gd + 0.35); dots.push(s); });
   // anillo que "escanea" la hoja
-  const scanG = new T.TorusGeometry(7.4, 0.25, 8, 64); geos.push(scanG); const scan = new T.Mesh(scanG, glow); scan.rotation.x = Math.PI / 2; key.add(scan);
+  const scanG = new T.TorusGeometry(7.6, 0.22, 8, 64); geos.push(scanG); const scan = new T.Mesh(scanG, glow); scan.rotation.x = Math.PI / 2; bladeG.add(scan);
   // piso con grilla y partículas
   const grid = new T.GridHelper(220, 22, 0x2a7cff, 0x1a3a7a); grid.position.y = -72; grid.material.transparent = true; grid.material.opacity = 0.35; scene.add(grid); own.push(grid.material); geos.push(grid.geometry);
   const NP = 160, pg = new T.BufferGeometry(), pa = new Float32Array(NP * 3); for (let i = 0; i < NP; i++) { pa[i * 3] = (Math.random() - 0.5) * 160; pa[i * 3 + 1] = -58 + Math.random() * 120; pa[i * 3 + 2] = (Math.random() - 0.5) * 120; }
@@ -3674,30 +3777,30 @@ function k3Scene(T, el, spec) {
   const pts = new T.Points(pg, pmat); scene.add(pts);
   key.position.y = 4; key.rotation.set(-0.12, 0.5, 0);
   // girar con el dedo o el mouse; sola cuando no se toca
-  let drag = null, vy = 0.006, rx = -0.12, ry = 0.5, zoom = 250, idle = 0;
+  let drag = null, vy = 0.006, rx = -0.12, ry = 0.5, zoom = 235, idle = 0;
   const cvs = r.domElement; cvs.style.touchAction = 'none';
   const down = e => { drag = { x: e.clientX, y: e.clientY, ry, rx }; idle = 0; try { cvs.setPointerCapture(e.pointerId); } catch {} };
   const move = e => { if (!drag) return; ry = drag.ry + (e.clientX - drag.x) * 0.012; rx = Math.max(-0.9, Math.min(0.9, drag.rx + (e.clientY - drag.y) * 0.008)); };
   const up = () => { drag = null; };
-  const wheel = e => { e.preventDefault(); zoom = Math.max(170, Math.min(340, zoom + e.deltaY * 0.12)); };
+  const wheel = e => { e.preventDefault(); zoom = Math.max(120, Math.min(340, zoom + e.deltaY * 0.12)); };
   cvs.addEventListener('pointerdown', down); cvs.addEventListener('pointermove', move); cvs.addEventListener('pointerup', up); cvs.addEventListener('pointercancel', up); cvs.addEventListener('wheel', wheel, { passive: false });
   const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(() => { r.setSize(W(), H()); cam.aspect = W() / H(); cam.updateProjectionMatrix(); }) : null; if (ro) ro.observe(el);
-  let raf = 0, t0 = performance.now(), alive = true;
+  let raf = 0, t0 = performance.now();
   const loop = now => {
     if (!alive) return; raf = requestAnimationFrame(loop);
     const t = (now - t0) / 1000; if (!drag) { idle++; if (idle > 90) ry += vy; }
     key.rotation.y += (ry - key.rotation.y) * 0.15; key.rotation.x += (rx - key.rotation.x) * 0.15; key.position.y = 4 + Math.sin(t * 1.3) * 1.6;
-    scan.position.y = 1.5 + ((t * 0.35) % 1) * (L + 2); scan.material.opacity = 0.9;
+    scan.position.y = ((t * 0.35) % 1) * (L + 2);
     dots.forEach((d, i) => d.scale.setScalar(1 + 0.45 * Math.max(0, Math.sin(t * 3 - i * 0.6))));
     pts.rotation.y = t * 0.03; const a = pg.attributes.position.array; for (let i = 1; i < a.length; i += 3) { a[i] += 0.08; if (a[i] > 62) a[i] = -58; } pg.attributes.position.needsUpdate = true;
     cam.position.z += (zoom - cam.position.z) * 0.12;
     r.render(scene, cam);
   };
   raf = requestAnimationFrame(loop);
-  return { stop() {
+  return { pose(y, x) { ry = y; rx = x || 0; idle = -1e9; }, stop() {
     alive = false; cancelAnimationFrame(raf); if (ro) ro.disconnect();
     cvs.removeEventListener('pointerdown', down); cvs.removeEventListener('pointermove', move); cvs.removeEventListener('pointerup', up); cvs.removeEventListener('pointercancel', up); cvs.removeEventListener('wheel', wheel);
-    for (const x of geos) try { x.dispose(); } catch {} for (const m of own) try { m.dispose(); } catch {} try { env.dispose(); pm.dispose(); } catch {}
+    for (const x of geos) try { x.dispose(); } catch {} for (const m of own) try { m.dispose(); } catch {} for (const t of texOwn) try { t.dispose(); } catch {} try { env.dispose(); pm.dispose(); } catch {}
     try { r.dispose(); r.forceContextLoss && r.forceContextLoss(); } catch {} if (cvs.parentNode) cvs.remove();
   } };
 }
