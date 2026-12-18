@@ -1,5 +1,5 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
-<title>KiosKeys v1.5.2 · Cerrajería digital</title>
+<title>KiosKeys v1.5.3 · Cerrajería digital</title>
 <meta name="claude:search" content="App de cerrajería digital para pedir copias de llaves de auto, cambio de carcasa o pila y cotizaciones desde el celular. El cliente apoya la llave en la mesa, saca una foto guiada con el nivel del celular y el taller la analiza, cotiza y confirma el turno. Diseño claro y minimalista, parecido a una app de turnos.">
 <meta name="claude:search" content="Herramienta para leer el código de una llave de auto de canal (inserto) a partir de una foto. Se carga la foto, el inserto se encuadra y endereza solo, y la tabla muestra el nivel de cada posición con su confianza. Permite calibrar un perfil con una llave de código conocido y marca las posiciones donde dos métodos de lectura no coinciden. Interfaz oscura, también conocida como decodificador de llaves o lector de cortes. También mide el ancho real de la hoja con una tarjeta de referencia (bancaria o DNI, 85,60 × 53,98 mm) apoyada debajo de la llave. Muestra las combinaciones más probables cuando una posición queda en duda, qué posiciones usa cada cerradura (puerta, encendido, guantera) y tiene tema de colores Kioskeys u oro. Tiene un modo cliente para el celular (elegir el auto y la llave, sacar la foto guiada y mandar un archivo de registro) y un modo taller con bandeja de registros para leer, corregir y marcar verificado cada código, además de un catálogo con el dibujo de la grilla de cada inserto.">
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -3587,7 +3587,7 @@ $('cAgain').addEventListener('click', async () => { if (!C.sent) return; cliDone
 $('cDl').addEventListener('click', async () => { if (C.sent) $('cDoneMsg').textContent = (await download(regFileName(C.sent), JSON.stringify(C.sent))) ? 'Archivo guardado.' : 'No se pudo guardar el archivo en este celular.'; });
 $('cCopy').addEventListener('click', async () => { if (C.sent) $('cDoneMsg').textContent = await copyText(regText(C.sent)) ? 'Pedido copiado: pegalo en WhatsApp.' : 'No se pudo copiar.'; });
 $('cNew').addEventListener('click', () => { Object.assign(C, blankC(), { nombre: C.nombre, wa: C.wa }); cliSave(); cliRender(); });
-/* ---------- v1.5.2 · llave digital en 3D (three.js desde CDN, con respaldo dibujado si no carga) ---------- */
+/* ---------- v1.5.3 · llave digital en 3D (three.js desde CDN, con respaldo dibujado si no carga) ---------- */
 const K3 = { mod: null, inst: null, fail: false };
 const K3_URL = 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 function k3Load() {
@@ -3620,11 +3620,111 @@ function k3Logo(marca) {
 const k3LogoNow = marca => K3_LOGOS[K3_SLUG[String(marca || '')]] || null;
 // silueta de la cabeza (llave con chip, como la original): en mm, la hoja sale de y=0 hacia arriba
 const K3_HEAD = { H: 45, hole: [0, -37.7, 4.6, 2.6], logo: [0, -23, 24, 13], band: -14.4 };
-function k3HeadPath(P) {
-  P.moveTo(0, 0); P.lineTo(16.5, 0); P.quadraticCurveTo(22.6, 0, 22.8, -5.5);
-  P.bezierCurveTo(23.2, -16, 22.6, -28, 21.2, -37); P.quadraticCurveTo(20.2, -44.6, 13.5, -45);
-  P.lineTo(-13.5, -45); P.quadraticCurveTo(-20.2, -44.6, -21.2, -37);
-  P.bezierCurveTo(-22.6, -28, -23.2, -16, -22.8, -5.5); P.quadraticCurveTo(-22.6, 0, -16.5, 0); P.closePath ? P.closePath() : P.lineTo(0, 0);
+// la de Chevrolet Onix (la que se armó con tu llave); las demás salen de fotos de llaves sin botones
+const K3_CHEV = [['M', 0, 0], ['L', 16.5, 0], ['Q', 22.6, 0, 22.8, -5.5], ['C', 23.2, -16, 22.6, -28, 21.2, -37], ['Q', 20.2, -44.6, 13.5, -45], ['L', -13.5, -45], ['Q', -20.2, -44.6, -21.2, -37], ['C', -22.6, -28, -23.2, -16, -22.8, -5.5], ['Q', -22.6, 0, -16.5, 0], ['Z']];
+// cada forma: a = alto / ancho; p = medio ancho fila por fila desde la hoja hasta la punta de la cabeza (o [izquierda, derecha] si no es pareja);
+// o = agujero del llavero [e óvalo · s ranura · a ranura curva, altura 0 a 1, ancho, alto]; c = color del plástico
+const K3_SHAPES = {"CORSA":{"a":0.984,"p":[0.18,0.417,0.468,0.487,0.498,0.5,0.496,0.483,0.464,0.433,0.388,0.313,0.183],"o":["a",0.86,0.44,0.085]},"VECTRA":{"a":1.009,"p":[0.17,0.399,0.475,0.495,0.5,0.499,0.494,0.482,0.458,0.421,0.372,0.298,0.158],"o":["s",0.87,0.3,0.07]},"S10":{"a":1.185,"p":[0.284,0.399,0.485,0.499,0.499,0.499,0.499,0.499,0.499,0.5,0.487,0.411,0.284],"o":["e",0.86,0.14,0.09]},"FIAT":{"a":1.268,"p":[0.225,0.354,0.397,0.428,0.452,0.471,0.485,0.495,0.499,0.5,0.493,0.462,0.21],"o":["e",0.87,0.12,0.08],"c":"#2b3f72"},"FIATNEG":{"a":1.401,"p":[0.189,0.336,0.386,0.424,0.454,0.473,0.485,0.498,0.5,0.483,0.44,0.357,0.189],"o":["e",0.89,0.12,0.07]},"FIATVIEJA":{"a":1.247,"p":[0.259,0.395,0.459,0.491,0.5,0.496,0.489,0.483,0.47,0.45,0.409,0.346,0.25],"o":["e",0.87,0.12,0.09],"c":"#1c2450"},"IVECO":{"a":1.417,"p":[0.275,0.458,0.492,0.5,0.5,0.489,0.471,0.449,0.423,0.393,0.353,0.301,0.215],"o":["e",0.88,0.13,0.08]},"FOCUS":{"a":1.318,"p":[0.197,0.445,0.466,0.483,0.493,0.499,0.5,0.495,0.486,0.473,0.455,0.431,0.192],"o":["s",0.87,0.22,0.065]},"DUTY":{"a":1.047,"p":[0.234,0.372,0.436,0.465,0.476,0.486,0.493,0.497,0.499,0.5,0.493,0.45,0.25],"o":["e",0.85,0.14,0.1]},"RANGER":{"a":1.292,"p":[0.257,0.379,0.45,0.489,0.498,0.5,0.5,0.495,0.497,0.498,0.49,0.417,0.249],"o":["a",0.86,0.42,0.08]},"CITROEN":{"a":1.407,"p":[[-0.103,0.304],[-0.228,0.423],[-0.24,0.467],[-0.252,0.501],[-0.278,0.531],[-0.316,0.546],[-0.365,0.561],[-0.406,0.567],[-0.442,0.558],[-0.446,0.533],[-0.425,0.474],[-0.352,0.375],[-0.21,0.193]],"o":["e",0.85,0.12,0.1]},"PEUGEOT":{"a":1.436,"p":[[-0.291,0.15],[-0.436,0.366],[-0.469,0.401],[-0.484,0.421],[-0.497,0.439],[-0.509,0.455],[-0.517,0.471],[-0.516,0.484],[-0.49,0.495],[-0.42,0.497],[-0.299,0.484],[-0.153,0.457],[0.003,0.411]],"o":["e",0.86,0.12,0.09]},"HYUNDAI":{"a":1.109,"p":[0.216,0.408,0.465,0.486,0.497,0.5,0.498,0.488,0.468,0.438,0.396,0.33,0.215],"o":["e",0.83,0.14,0.1]},"AUDI":{"a":1.208,"p":[0.315,0.481,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.483,0.352],"o":["s",0.87,0.3,0.065]},"BMW":{"a":0.867,"p":[0.199,0.297,0.36,0.411,0.455,0.486,0.5,0.495,0.473,0.428,0.365,0.292,0.203],"o":["s",0.84,0.26,0.065]},"L200":{"a":1.176,"p":[0.24,0.342,0.434,0.483,0.497,0.5,0.497,0.491,0.482,0.472,0.459,0.421,0.254],"o":["e",0.86,0.13,0.09]},"SPRINTER":{"a":0.805,"p":[0.197,0.47,0.491,0.497,0.5,0.5,0.498,0.493,0.486,0.475,0.462,0.43,0.187],"o":["e",0.82,0.11,0.11]},"VW":{"a":1.181,"p":[0.228,0.445,0.464,0.478,0.489,0.497,0.5,0.5,0.494,0.473,0.426,0.347,0.211],"o":["a",0.87,0.32,0.075]},"RENAULT":{"a":1.339,"p":[0.2,0.341,0.421,0.46,0.483,0.495,0.5,0.493,0.478,0.456,0.419,0.328,0.12],"o":["e",0.85,0.16,0.13]},"TOYOTA":{"a":1.064,"p":[0.208,0.391,0.46,0.487,0.498,0.5,0.497,0.485,0.469,0.443,0.403,0.334,0.181],"o":["s",0.87,0.2,0.06]},"NISSAN":{"a":1.119,"p":[0.224,0.47,0.491,0.496,0.497,0.498,0.498,0.5,0.5,0.497,0.494,0.465,0.337],"o":["s",0.86,0.26,0.065]},"HONDA":{"a":1.263,"p":[0.216,0.369,0.426,0.457,0.474,0.483,0.492,0.497,0.5,0.5,0.495,0.453,0.219],"o":["s",0.89,0.3,0.06]}};
+// qué cabeza y qué hoja lleva cada modelo (f = familia de la hoja cuando la app no tiene perfil cargado)
+const K3_VARIANTS = {
+  Chevrolet: [{ n: 'Onix, Prisma, Cruze, Tracker', s: 'CHEV', f: 'HU100', m: '' }, { n: 'Corsa, Astra, Meriva, Agile', s: 'CORSA', f: '', m: 'corsa|astra|meriva|agile|classic|celta|zafira|montana|combo|tigra' }, { n: 'Vectra', s: 'VECTRA', f: '', m: 'vectra' }, { n: 'S10 y Blazer', s: 'S10', f: '', m: 's-?10|blazer|trailblazer' }],
+  Fiat: [{ n: 'Palio, Siena, Uno viejos', s: 'FIATVIEJA', f: 'GT15', m: 'palio|siena|uno|duna|147|regatta|spazio|fiorino|weekend|strada', y: [0, 2000] }, { n: 'Palio, Siena, Strada, Uno, Idea, Punto', s: 'FIAT', f: 'SIP22', m: '' }, { n: 'Cronos, Argo, Toro, Mobi', s: 'FIATNEG', f: 'SIP22', m: 'cronos|argo|toro|mobi|500|fastback|pulse|ducato' }],
+  Volkswagen: [{ n: 'Gol, Fox, Suran, Amarok, Vento', s: 'VW', f: 'HU66', m: '' }],
+  Seat: [{ n: 'Ibiza, León, Córdoba', s: 'VW', f: 'HU66', m: '' }],
+  Audi: [{ n: 'A1, A3, A4, A6', s: 'AUDI', f: 'HU66', m: '' }],
+  Ford: [{ n: 'Ka, Fiesta, Focus, EcoSport', s: 'FOCUS', f: 'HU101', m: '' }, { n: 'Ranger 2006 en adelante', s: 'RANGER', f: 'HU101', m: 'ranger', y: [2006, 9999] }, { n: 'F-100, Duty, Explorer, Ranger vieja', s: 'DUTY', f: 'FO21', m: 'f-? ?100|f-? ?4000|duty|explorer|courier|escort|orion|ranger|sierra|galaxy' }],
+  Volvo: [{ n: 'Volvo', s: 'FOCUS', f: 'HU101', m: '' }],
+  Renault: [{ n: 'Clio, Sandero, Logan, Kangoo, Duster', s: 'RENAULT', f: 'VA2T', m: '' }],
+  Peugeot: [{ n: '106, 206, 207, 306, Partner', s: 'PEUGEOT', f: 'VA2T', m: '' }],
+  'Citroën': [{ n: 'C3, Berlingo, Xsara, Picasso', s: 'CITROEN', f: 'VA2T', m: '' }],
+  DS: [{ n: 'DS', s: 'CITROEN', f: 'VA2T', m: '' }],
+  Toyota: [{ n: 'Hilux, Corolla, Etios, SW4', s: 'TOYOTA', f: 'TOY43', m: '' }, { n: 'Con hoja láser', s: 'TOYOTA', f: 'TOY48', m: 'laser|láser|lexus' }],
+  Nissan: [{ n: 'Frontier, March, Versa, Tiida', s: 'NISSAN', f: 'NSN14', m: '' }],
+  Honda: [{ n: 'Civic, Fit, City, CR-V', s: 'HONDA', f: 'HON66', m: '' }],
+  Hyundai: [{ n: 'Tucson, i10, H1, Creta', s: 'HYUNDAI', f: 'HYN14', m: '' }],
+  Kia: [{ n: 'Picanto, Sportage, Cerato', s: 'HYUNDAI', f: 'HYN14', m: '' }],
+  Suzuki: [{ n: 'Swift, Vitara, Jimny', s: 'HYUNDAI', f: 'SZ', m: '' }],
+  Mitsubishi: [{ n: 'L200, Montero, Lancer', s: 'L200', f: 'MIT8', m: '' }],
+  'Mercedes-Benz': [{ n: 'Sprinter, Clase A, C', s: 'SPRINTER', f: 'HU64', m: '' }],
+  BMW: [{ n: 'Serie 1, 3, 5', s: 'BMW', f: 'HU92', m: '' }],
+  Mini: [{ n: 'Cooper', s: 'BMW', f: 'HU92', m: '' }],
+  Iveco: [{ n: 'Daily, Tector', s: 'IVECO', f: 'IV', m: '' }],
+  Jeep: [{ n: 'Renegade, Compass, Cherokee', s: 'DUTY', f: 'CY24', m: '' }],
+  RAM: [{ n: 'RAM', s: 'DUTY', f: 'CY24', m: '' }],
+  Dodge: [{ n: 'Dodge', s: 'DUTY', f: 'CY24', m: '' }],
+  Chrysler: [{ n: 'Chrysler', s: 'DUTY', f: 'CY24', m: '' }]
+};
+function k3Variant(spec) {
+  const vs = K3_VARIANTS[String(spec && spec.marca || '')]; if (!vs) return null;
+  if (spec.variante != null && vs[+spec.variante]) return vs[+spec.variante];
+  const mo = String(spec.modelo || '').toLowerCase(), an = parseInt(spec.anio, 10);
+  for (const v of vs) if (v.m && new RegExp('\\b(' + v.m + ')', 'i').test(mo) && (!v.y || (an >= v.y[0] && an <= v.y[1]))) return v;
+  return vs.find(v => !v.m) || vs[0];
+}
+// hojas de corte común (filos con muescas) contra hojas láser (canal en el medio)
+const K3_EDGE = /^(TOY43|NSN14|GT15|FO21|MIT8|IV|CY24|SZ|HYN14)\b/;
+const K3_BLADE = { HU100: [58, 9.4, 'round'], HU66: [52, 9, 'blunt'], HU162T: [52, 8.6, 'blunt'], HU101: [55, 8.8, 'point'], SIP22: [55, 9, 'round'], HU83: [55, 9, 'point'], VA2T: [55, 9.6, 'side'], HON66: [53, 9, 'round'], TOY48: [52, 8.6, 'round'], HU64: [54, 9, 'blunt'], HU92: [54, 9, 'round'], TOY43: [52, 9.2, 'point'], NSN14: [54, 9, 'point'], GT15: [52, 9, 'point'], FO21: [52, 9.2, 'point'], MIT8: [52, 9, 'point'], IV: [54, 9.4, 'point'], CY24: [52, 9.2, 'point'], SZ: [50, 9, 'point'], HYN14: [52, 9, 'point'] };
+function k3BladeFor(spec) {
+  const fam = String(spec && spec.perfil || '').split(' ·')[0].trim().toUpperCase(), v = k3Variant(spec);
+  const f = K3_BLADE[fam] ? fam : v && K3_BLADE[v.f] ? v.f : 'HU100', b = K3_BLADE[f];
+  return { fam: f, L: b[0], w: b[1], tip: b[2], edge: K3_EDGE.test(f) };
+}
+// pasa una cadena de puntos a curvas suaves (cada tramo pasa por los puntos medidos)
+function k3Bez(pts) {
+  const out = [], n = pts.length, P = i => pts[Math.max(0, Math.min(n - 1, i))];
+  for (let i = 0; i < n - 1; i++) {
+    const a = P(i - 1), b = P(i), c = P(i + 1), d = P(i + 2);
+    out.push(['C', b[0] + (c[0] - a[0]) / 6, b[1] + (c[1] - a[1]) / 6, c[0] - (d[0] - b[0]) / 6, c[1] - (d[1] - b[1]) / 6, c[0], c[1]]);
+  }
+  return out;
+}
+function k3HolePts(k, cx, cy, hw, hh) {
+  const o = [], N = 40;
+  if (k === 's') {
+    const r = Math.min(hh, hw), a = hw - r;
+    for (let i = 0; i <= N / 2; i++) { const t = -Math.PI / 2 + Math.PI * i / (N / 2); o.push([cx + a + r * Math.cos(t), cy + r * Math.sin(t)]); }
+    for (let i = 0; i <= N / 2; i++) { const t = Math.PI / 2 + Math.PI * i / (N / 2); o.push([cx - a + r * Math.cos(t), cy + r * Math.sin(t)]); }
+  } else if (k === 'a') {
+    const R = hw * 1.5, th = Math.asin(Math.min(0.95, hw / R)), C = [cx, cy + R];
+    const at = (rr, f) => [C[0] + rr * Math.sin(f), C[1] - rr * Math.cos(f)];
+    for (let i = 0; i <= N; i++) o.push(at(R + hh, -th + 2 * th * i / N));
+    const e1 = at(R, th); for (let i = 1; i < 10; i++) { const t = th + Math.PI * i / 10; o.push([e1[0] + hh * Math.sin(t), e1[1] - hh * Math.cos(t)]); }
+    for (let i = 0; i <= N; i++) o.push(at(R - hh, th - 2 * th * i / N));
+    const e0 = at(R, -th); for (let i = 1; i < 10; i++) { const t = -th + Math.PI + Math.PI * i / 10; o.push([e0[0] + hh * Math.sin(t), e0[1] - hh * Math.cos(t)]); }
+  } else for (let i = 0; i < N; i++) { const t = 2 * Math.PI * i / N; o.push([cx + hw * Math.cos(t), cy + hh * Math.sin(t)]); }
+  return o;
+}
+const K3_SHAPE_MEMO = {};
+function k3Shape(spec) {
+  const v = k3Variant(spec), id = v && K3_SHAPES[v.s] ? v.s : 'CHEV';
+  if (K3_SHAPE_MEMO[id]) return K3_SHAPE_MEMO[id];
+  let g;
+  if (id === 'CHEV') g = { id, cmd: K3_CHEV, W: 45.6, H: 45, hole: k3HolePts('e', 0, -37.7, 4.6, 2.6), logo: K3_HEAD.logo, band: K3_HEAD.band, col: '#1e2024', tex: [-24, -47, 48] };
+  else {
+    const s = K3_SHAPES[id], W = Math.min(44, 52 / s.a), H = W * s.a, n = s.p.length;
+    const row = i => { const q = s.p[i]; return Array.isArray(q) ? [q[0] * W, q[1] * W] : [-q * W, q * W]; };
+    const at = t => { const f = Math.max(0, Math.min(n - 1, t * (n - 1))), i = Math.min(n - 2, Math.floor(f)), k = f - i, a = row(i), b = row(i + 1); return [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k]; };
+    const R = [], Lf = [];
+    for (let i = 0; i < n; i++) { const [l, r] = row(i), y = -H * i / (n - 1); R.push([r, y]); Lf.unshift([l, y]); }
+    const [le, re] = row(n - 1), chain = [...R, [(le + re) / 2, -H - Math.min(2.2, (re - le) * 0.1)], ...Lf];
+    const cmd = [['M', chain[0][0], chain[0][1]], ...k3Bez(chain), ['Z']];
+    const [k, ot, ow, oh] = s.o, [hl, hr] = at(ot), hw = Math.min(ow * W / 2, (hr - hl) * 0.36), hh = oh * W / 2;
+    let mw = 1e9; for (const t of [0.36, 0.5, 0.64]) { const [l, r] = at(t); mw = Math.min(mw, r - l); }
+    const [ml, mr] = at(0.5), lw = Math.min(26, mw * 0.62), lh = Math.min(lw * 0.56, H * 0.27);
+    const sz = Math.max(W, H) + 6;
+    g = { id, cmd, W, H, hole: k3HolePts(k, (hl + hr) / 2, -ot * H, hw, hh), logo: [(ml + mr) / 2, -0.5 * H, lw, lh], band: null, col: s.c || '#1e2024', tex: [-sz / 2, -H / 2 - sz / 2, sz] };
+  }
+  return (K3_SHAPE_MEMO[id] = g);
+}
+function k3HeadPath(P, cmd) {
+  for (const c of cmd || K3_CHEV) {
+    if (c[0] === 'M') P.moveTo(c[1], c[2]); else if (c[0] === 'L') P.lineTo(c[1], c[2]);
+    else if (c[0] === 'Q') P.quadraticCurveTo(c[1], c[2], c[3], c[4]); else if (c[0] === 'C') P.bezierCurveTo(c[1], c[2], c[3], c[4], c[5], c[6]);
+    else if (P.closePath) P.closePath();
+  }
+}
+function k3PathSVG(cmd, X, Y) {
+  return cmd.map(c => c[0] === 'Z' ? 'Z' : c[0] + c.slice(1).map((v, i) => (i % 2 ? Y(v) : X(v))).join(' ')).join('');
 }
 // dibujo de respaldo (sin 3D): misma silueta, cabeza arriba, con el logo real si ya está guardado; si no, el nombre de la marca
 function k3LogoSVG(marca, cx, cy, w) {
@@ -3635,14 +3735,18 @@ function k3LogoSVG(marca, cx, cy, w) {
   return `<text x="${cx}" y="${cy + 1.3}" text-anchor="middle" font-size="${t.length > 7 ? 2.6 : 3.6}" font-weight="700" fill="#4a515b" font-family="system-ui,sans-serif" letter-spacing=".2">${t}</text>`;
 }
 function k3Flat(spec) {
-  const n = spec.cuts.length, pts = spec.cuts.map((c, i) => `${15 + (c - (spec.niveles + 1) / 2) * 2.2},${10 + i * (40 / Math.max(1, n - 1))}`).join(' ');
+  const n = spec.cuts.length, lv = spec.niveles || 4, BL = k3BladeFor(spec), sh = k3Shape(spec);
+  const pts = BL.edge ? spec.cuts.map((c, i) => `${(17.8 - (c - 1) / ((lv - 1) || 1) * 1.6).toFixed(2)},${10 + i * (40 / Math.max(1, n - 1))}`).join(' ')
+    : spec.cuts.map((c, i) => `${15 + (c - (lv + 1) / 2) * 2.2},${10 + i * (40 / Math.max(1, n - 1))}`).join(' ');
   // cabeza: misma forma que el 3D, escalada a 30 de ancho (factor 0.6) con la hoja arriba
   const k = 0.6, X = x => (15 + x * k).toFixed(2), Y = y => (58 - y * k).toFixed(2);
-  const head = `M${X(0)} ${Y(0)}L${X(16.5)} ${Y(0)}Q${X(22.6)} ${Y(0)} ${X(22.8)} ${Y(-5.5)}C${X(23.2)} ${Y(-16)} ${X(22.6)} ${Y(-28)} ${X(21.2)} ${Y(-37)}Q${X(20.2)} ${Y(-44.6)} ${X(13.5)} ${Y(-45)}L${X(-13.5)} ${Y(-45)}Q${X(-20.2)} ${Y(-44.6)} ${X(-21.2)} ${Y(-37)}C${X(-22.6)} ${Y(-28)} ${X(-23.2)} ${Y(-16)} ${X(-22.8)} ${Y(-5.5)}Q${X(-22.6)} ${Y(0)} ${X(-16.5)} ${Y(0)}Z`;
+  const head = k3PathSVG(sh.cmd, X, Y), hole = sh.hole.map(([x, y]) => X(x) + ',' + Y(y)).join(' '), [lx, ly, lw] = sh.logo;
+  const fill = sh.col === '#1e2024' ? 'url(#k3fh)' : sh.col;
+  const band = sh.band == null ? '' : `<rect x="${X(-21.5)}" y="${Y(-0.6)}" width="${(43 * k).toFixed(2)}" height="${(14 * k).toFixed(2)}" fill="#101113" opacity=".55"/>`;
   return `<div class="k3flat"><svg viewBox="0 0 30 90" aria-hidden="true"><defs><linearGradient id="k3fb" x1="0" x2="1"><stop offset="0" stop-color="#8f98a4"/><stop offset=".5" stop-color="#f4f7fa"/><stop offset="1" stop-color="#858f9b"/></linearGradient><linearGradient id="k3fh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a2d33"/><stop offset="1" stop-color="#141518"/></linearGradient></defs><g transform="rotate(180 15 45)">` +
     `<path d="M12.2 60V5q0-5 2.8-5 2.8 0 2.8 5v55z" fill="url(#k3fb)" stroke="#5ad1ff" stroke-width=".3"/><polyline points="${pts}" fill="none" stroke="#2fb6ff" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>` +
-    `<path d="${head}" fill="url(#k3fh)" stroke="#5ad1ff" stroke-width=".4"/><rect x="${X(-21.5)}" y="${Y(-0.6)}" width="${(43 * k).toFixed(2)}" height="${(14 * k).toFixed(2)}" fill="#101113" opacity=".55"/>` +
-    `<ellipse cx="15" cy="${Y(-37.7)}" rx="${(4.6 * k).toFixed(2)}" ry="${(2.6 * k).toFixed(2)}" fill="#f6f8fb" stroke="#0c0d10" stroke-width=".3"/></g>${k3LogoSVG(spec.marca, 15, 90 - Y(-23), 15)}</svg></div>`;
+    `<path d="${head}" fill="${fill}" stroke="#5ad1ff" stroke-width=".4"/>${band}` +
+    `<polygon points="${hole}" fill="#f6f8fb" stroke="#0c0d10" stroke-width=".3"/></g>${k3LogoSVG(spec.marca, +(30 - X(lx)).toFixed(2), 90 - Y(ly), +(lw * 0.625).toFixed(2))}</svg></div>`;
 }
 function k3Mount(el, spec) {
   k3Stop(); el.innerHTML = '<div class="k3load">Armando tu llave en 3D…</div>';
@@ -3672,28 +3776,44 @@ function k3LogoHeight(d, marca, Wmm, Hmm, ppm) {
   return { w: cw, h: ch, v: h };
 }
 function k3BladeGeo(T, o) {
-  const { L, w, t, gw, gd, cx } = o, NU = 72, NV = 240, tipS = L - 6.5;
-  const hw = v => v <= tipS ? w / 2 : Math.max(0.04, w / 2 * Math.sqrt(Math.max(0, 1 - Math.pow((v - tipS) / 7.2, 2))));
+  const { L, w, t, gw, gd, cx } = o, tip = o.tip || 'round', edge = !!o.edge, NU = 72, NV = 240;
+  const tipS = tip === 'point' ? L - 9 : tip === 'blunt' ? L - 2 : L - 6.5, vend = tip === 'round' ? tipS + 7.2 : L;
   const sm = (a, b, x) => { const k = Math.min(1, Math.max(0, (x - a) / (b - a))); return k * k * (3 - 2 * k); };
+  // corte común: muescas en los dos filos, con fondo plano y lados a 45°
+  const dep = v => { if (!edge || !o.kp) return 0; let d = 0; for (const [cv, dd] of o.kp) d = Math.max(d, dd - Math.max(0, Math.abs(v - cv) - 0.55) * 1.1); return Math.max(0, d) * sm(0.5, 2.2, v); };
+  const base = v => {
+    if (v <= tipS) return w / 2;
+    const k = (v - tipS) / (vend - tipS);
+    if (tip === 'point') return Math.max(0.05, w / 2 * (1 - 0.88 * k));
+    if (tip === 'blunt') return Math.max(0.05, w / 2 - 2 + 2 * Math.sqrt(Math.max(0, 1 - k * k)));
+    return Math.max(0.04, w / 2 * Math.sqrt(Math.max(0, 1 - k * k)));
+  };
+  const hw = v => Math.max(0.05, base(v) - dep(v));
   const zt = (u, v) => {
-    const h = hw(v), c = Math.max(-h + gw / 2 + 0.5, Math.min(h - gw / 2 - 0.5, cx(v)));
+    const h = hw(v);
+    if (edge) { // dos ranuras fresadas a lo largo, como las llaves de corte común
+      const g1 = 1 - sm(0.45, 0.95, Math.abs(u + w * 0.14)), g2 = 1 - sm(0.3, 0.75, Math.abs(u - w * 0.22));
+      const fade = sm(2, 5, v) * (1 - sm(L - 9, L - 4, v));
+      return t / 2 - (0.42 * g1 + 0.3 * g2) * fade - 0.26 * sm(h - 0.45, h, Math.abs(u));
+    }
+    const c = Math.max(-h + gw / 2 + 0.5, Math.min(h - gw / 2 - 0.5, cx(v)));
     const d = Math.abs(u - c), cut = (1 - sm(gw / 2 - 0.42, gw / 2 + 0.06, d)) * sm(1.2, 2.6, v);
     const ch = 0.32 * sm(h - 0.55, h, Math.abs(u)); // chaflán del borde
     return t / 2 - gd * cut - ch;
   };
-  const vend = tipS + 7.2;
   const mk = (fn, nu) => {
     const pos = [], idx = [];
     for (let j = 0; j <= NV; j++) { const v = vend * j / NV; for (let i = 0; i <= nu; i++) pos.push(...fn(i / nu, v)); }
     for (let j = 0; j < NV; j++) for (let i = 0; i < nu; i++) { const a = j * (nu + 1) + i, b = a + nu + 1; idx.push(a, a + 1, b, a + 1, b + 1, b); }
     const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); return g;
   };
-  return [
+  const out = [
     mk((s, v) => { const h = hw(v), u = -h + 2 * h * s; return [u, v, zt(u, v)]; }, NU),
     mk((s, v) => { const h = hw(v), u = h - 2 * h * s; return [u, v, -zt(u, v)]; }, NU),
     mk((s, v) => { const h = hw(v), z = zt(h, v); return [h, v, z - 2 * z * s]; }, 2),
     mk((s, v) => { const h = hw(v), z = zt(-h, v); return [-h, v, -z + 2 * z * s]; }, 2),
   ];
+  out.hw = hw; out.vend = vend; return out;
 }
 function k3Scene(T, el, spec) {
   el.innerHTML = ''; let alive = true;
@@ -3722,23 +3842,23 @@ function k3Scene(T, el, spec) {
   const glow = new T.MeshBasicMaterial({ color: 0x38c6ff, transparent: true, opacity: 0.85, blending: T.AdditiveBlending, depthWrite: false });
   const lineM = new T.LineBasicMaterial({ color: 0x5ad1ff, transparent: true, opacity: 0.22 });
   // plástico negro con textura fina, y la franja de abajo más oscura como en la llave original
-  const HB = K3_HEAD, u0 = -24, v0 = -47, sz = 48, TX = 512;
+  const HB = k3Shape(spec), [u0, v0, sz] = HB.tex, TX = 512;
   const toPx = (x, y) => [(x - u0) / sz * TX, (1 - (y - v0) / sz) * TX];
   const mkCanvas = paint => { const c = document.createElement('canvas'); c.width = c.height = TX; paint(c.getContext('2d')); return c; };
   const noise = (q, base, amp) => { const im = q.getImageData(0, 0, TX, TX), a = im.data; for (let i = 0; i < a.length; i += 4) { const n = (Math.random() - 0.5) * amp; a[i] = Math.max(0, Math.min(255, a[i] + n)); a[i + 1] = Math.max(0, Math.min(255, a[i + 1] + n)); a[i + 2] = Math.max(0, Math.min(255, a[i + 2] + n)); } q.putImageData(im, 0, 0); };
-  const bandY = toPx(0, HB.band)[1];
-  const colC = mkCanvas(q => { q.fillStyle = '#1e2024'; q.fillRect(0, 0, TX, TX); q.fillStyle = '#141518'; q.fillRect(0, bandY, TX, TX - bandY); q.fillStyle = 'rgba(255,255,255,.06)'; q.fillRect(0, bandY - 2, TX, 2); noise(q, 0, 10); });
-  const bumpC = mkCanvas(q => { q.fillStyle = '#808080'; q.fillRect(0, 0, TX, TX); q.fillStyle = '#6a6a6a'; q.fillRect(0, bandY, TX, TX - bandY); noise(q, 0, 40); });
-  const roughC = mkCanvas(q => { q.fillStyle = '#b4b4b4'; q.fillRect(0, 0, TX, TX); q.fillStyle = '#8c8c8c'; q.fillRect(0, bandY, TX, TX - bandY); });
+  const bandY = HB.band == null ? TX : toPx(0, HB.band)[1], darker = HB.band == null ? HB.col : '#141518';
+  const colC = mkCanvas(q => { q.fillStyle = HB.col; q.fillRect(0, 0, TX, TX); if (HB.band != null) { q.fillStyle = darker; q.fillRect(0, bandY, TX, TX - bandY); q.fillStyle = 'rgba(255,255,255,.06)'; q.fillRect(0, bandY - 2, TX, 2); } noise(q, 0, 10); });
+  const bumpC = mkCanvas(q => { q.fillStyle = '#808080'; q.fillRect(0, 0, TX, TX); if (HB.band != null) { q.fillStyle = '#6a6a6a'; q.fillRect(0, bandY, TX, TX - bandY); } noise(q, 0, 40); });
+  const roughC = mkCanvas(q => { q.fillStyle = '#b4b4b4'; q.fillRect(0, 0, TX, TX); if (HB.band != null) { q.fillStyle = '#8c8c8c'; q.fillRect(0, bandY, TX, TX - bandY); } });
   const texs = [colC, bumpC, roughC].map((c, i) => { const t = new T.CanvasTexture(c); if (!i) t.colorSpace = T.SRGBColorSpace; t.repeat.set(1 / sz, 1 / sz); t.offset.set(-u0 / sz, -v0 / sz); t.anisotropy = 4; return t; });
   const plastic = new T.MeshPhysicalMaterial({ color: 0xffffff, map: texs[0], bumpMap: texs[1], bumpScale: 0.6, roughnessMap: texs[2], roughness: 1, metalness: 0.05, clearcoat: 0.35, clearcoatRoughness: 0.45 });
   const own = [steel, steelCut, plastic, glow, lineM], geos = [], texOwn = [...texs];
   const add = (geo, mat, edges, parent) => { geos.push(geo); const m = new T.Mesh(geo, mat); (parent || key).add(m); if (edges) { const eg = new T.EdgesGeometry(geo, 35); geos.push(eg); m.add(new T.LineSegments(eg, lineM)); } return m; };
-  // cabeza: forma de la llave original, con el agujero para el llavero
+  // cabeza: forma de la llave original de cada marca, con el agujero para el llavero
   const hd = 8.4, bev = 1.9, face = hd / 2 + bev;
-  const shape = new T.Shape(); k3HeadPath(shape);
-  const [hx, hy, hrx, hry] = HB.hole, hole = new T.Path(); hole.absellipse(hx, hy, hrx, hry, 0, Math.PI * 2, true); shape.holes.push(hole);
-  const head = add(new T.ExtrudeGeometry(shape, { depth: hd, bevelEnabled: true, bevelThickness: bev, bevelSize: bev * 0.9, bevelSegments: 7, curveSegments: 40 }), plastic, true);
+  const shape = new T.Shape(); k3HeadPath(shape, HB.cmd);
+  shape.holes.push(new T.Path(HB.hole.map(([x, y]) => new T.Vector2(x, y))));
+  const head = add(new T.ExtrudeGeometry(shape, { depth: hd, bevelEnabled: true, bevelThickness: bev, bevelSize: bev * 0.9, bevelSegments: 7, curveSegments: HB.id === 'CHEV' ? 40 : 10 }), plastic, true);
   head.position.z = -hd / 2;
   // logo de la marca en relieve, de los dos lados (se agrega apenas llega el dibujo)
   const [lx, ly, lw, lh] = HB.logo, PPM = 18, RELIEF = 0.75, logoMeshes = [];
@@ -3754,19 +3874,26 @@ function k3Scene(T, el, spec) {
   };
   const now = k3LogoNow(spec.marca);
   if (now || !K3_SLUG[String(spec.marca || '')]) putLogo(now); else k3Logo(spec.marca).then(d => putLogo(d));
-  // hoja tallada con el canal de tu código
-  const L = 58, wB = 9.4, tB = 3.2, gw = 3.1, gd = 0.95, n = spec.cuts.length, lv = spec.niveles || 4, y0 = 9, y1 = L - 9, amp = 1.9;
-  const xs = c => (c - (lv + 1) / 2) / ((lv - 1) / 2 || 1) * amp;
+  // hoja tallada con tu código: láser (canal en el medio) o de corte común (muescas en los filos), según el inserto del modelo
+  const BL = k3BladeFor(spec), L = BL.L, wB = BL.w, tB = BL.edge ? 2.6 : 3.2, gw = 3.1, gd = 0.95, n = spec.cuts.length, lv = spec.niveles || 4, y0 = 9, y1 = L - 9, amp = BL.tip === 'side' ? 1.1 : 1.9;
+  const xs = c => (c - (lv + 1) / 2) / ((lv - 1) / 2 || 1) * amp + (BL.tip === 'side' ? wB * 0.2 : 0);
   const kp = spec.cuts.map((c, i) => [y0 + (y1 - y0) * (n > 1 ? i / (n - 1) : 0.5), xs(c)]);
+  const dk = spec.cuts.map((c, i) => [kp[i][0], 0.45 + (c - 1) / ((lv - 1) || 1) * 1.55]);
   const cx = v => { if (!kp.length) return 0; if (v <= kp[0][0]) return kp[0][1] * Math.min(1, Math.max(0, (v - 1) / (kp[0][0] - 1))); if (v >= kp[kp.length - 1][0]) { const a = kp[kp.length - 1]; return a[1] * Math.max(0, 1 - (v - a[0]) / (L + 1 - a[0])); } for (let i = 1; i < kp.length; i++) if (v <= kp[i][0]) { const [va, xa] = kp[i - 1], [vb, xb] = kp[i], k = (v - va) / (vb - va), e = (1 - Math.cos(Math.PI * k)) / 2; return xa + (xb - xa) * e; } return 0; };
   const bladeG = new T.Group(); bladeG.position.set(0, -1.2, 0); key.add(bladeG);
-  k3BladeGeo(T, { L, w: wB, t: tB, gw, gd, cx }).forEach((geo, i) => add(geo, i < 2 ? steel : steelCut, false, bladeG));
-  // línea de luz en el fondo del canal y marca en cada corte
-  const P = []; for (let v = 1.5; v <= L - 1.5; v += 0.8) P.push(new T.Vector3(cx(v), v, 0));
-  const curve = new T.CatmullRomCurve3(P, false, 'centripetal');
-  for (const side of [1, -1]) { const line = add(new T.TubeGeometry(curve, 200, 0.17, 6, false), glow, false, bladeG); line.position.z = side * (tB / 2 - gd + 0.2); }
+  const bg = k3BladeGeo(T, { L, w: wB, t: tB, gw, gd, cx, tip: BL.tip === 'side' ? 'point' : BL.tip, edge: BL.edge, kp: dk });
+  bg.forEach((geo, i) => add(geo, i < 2 ? steel : steelCut, false, bladeG));
+  // línea de luz en el fondo del canal (o sobre los filos) y marca en cada corte
   const dots = [];
-  kp.forEach(([v, x]) => { const s = add(new T.SphereGeometry(0.55, 12, 12), glow, false, bladeG); s.position.set(x, v, tB / 2 - gd + 0.35); dots.push(s); });
+  if (BL.edge) {
+    for (const sd of [1, -1]) { const P = []; for (let v = 1.5; v <= bg.vend - 1.2; v += 0.5) P.push(new T.Vector3(sd * (bg.hw(v) + 0.12), v, 0)); add(new T.TubeGeometry(new T.CatmullRomCurve3(P, false, 'centripetal'), 260, 0.15, 6, false), glow, false, bladeG); }
+    dk.forEach(([v]) => { for (const sd of [1, -1]) { const s = add(new T.SphereGeometry(0.5, 12, 12), glow, false, bladeG); s.position.set(sd * (bg.hw(v) + 0.25), v, 0); dots.push(s); } });
+  } else {
+    const P = []; for (let v = 1.5; v <= L - 1.5; v += 0.8) P.push(new T.Vector3(cx(v), v, 0));
+    const curve = new T.CatmullRomCurve3(P, false, 'centripetal');
+    for (const side of [1, -1]) { const line = add(new T.TubeGeometry(curve, 200, 0.17, 6, false), glow, false, bladeG); line.position.z = side * (tB / 2 - gd + 0.2); }
+    kp.forEach(([v, x]) => { const s = add(new T.SphereGeometry(0.55, 12, 12), glow, false, bladeG); s.position.set(x, v, tB / 2 - gd + 0.35); dots.push(s); });
+  }
   // anillo que "escanea" la hoja
   const scanG = new T.TorusGeometry(7.6, 0.22, 8, 64); geos.push(scanG); const scan = new T.Mesh(scanG, glow); scan.rotation.x = Math.PI / 2; bladeG.add(scan);
   // piso con grilla y partículas
